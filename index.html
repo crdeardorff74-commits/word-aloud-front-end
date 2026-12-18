@@ -18,13 +18,73 @@
 </head>
 <body>
     <main id="app">
-        <h1 class="title" data-i18n="app.title"></h1>
+        <section id="start" class="screen">
+            <h1 class="title" data-i18n="app.title"></h1>
+            <p class="tagline" data-i18n="start.tagline"></p>
+            <p id="how"></p>
+            <p id="englishNote" data-i18n="start.english" hidden></p>
+            <p id="unsupported" class="notice" data-i18n="start.unsupported" hidden></p>
+            <div class="buttons">
+                <button id="startSpeech" type="button" class="primary" data-i18n="start.speak"></button>
+                <button id="startTyping" type="button" data-i18n="start.type"></button>
+            </div>
+            <p id="privacy" class="small" data-i18n="start.privacy"></p>
+        </section>
+
+        <section id="round" class="screen" hidden>
+            <p id="roundProgress" class="small"></p>
+            <p id="roundNotice" class="notice" role="alert"></p>
+            <h2 id="cue" class="cue" lang="en" dir="ltr" aria-live="assertive"></h2>
+            <div class="timer"><div id="timerBar" class="timer-bar"></div></div>
+            <p id="status" aria-live="polite"></p>
+            <p id="interim" class="answer" lang="en" dir="auto"></p>
+            <form id="typeForm" class="entry-form" hidden>
+                <input id="typeInput" type="text" maxlength="60" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-labelledby="status">
+                <button type="submit" class="primary" data-i18n="input.submit"></button>
+            </form>
+            <div class="buttons">
+                <button id="switchMode" type="button"></button>
+            </div>
+        </section>
+
+        <section id="result" class="screen" hidden>
+            <p id="resultProgress" class="small"></p>
+            <h2 id="resultCue" class="cue" lang="en" dir="ltr"></h2>
+            <p id="resultLabel" aria-live="polite"></p>
+            <p id="answer" class="answer" lang="en" dir="auto" aria-live="polite"></p>
+            <p id="reaction" class="small"></p>
+            <div id="alternatives" hidden>
+                <p class="small" data-i18n="result.alternatives"></p>
+                <div id="alternativeList" class="buttons"></div>
+            </div>
+            <form id="fixForm" class="entry-form" hidden>
+                <input id="fixInput" type="text" maxlength="60" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-labelledby="resultLabel">
+                <button type="submit" class="primary" data-i18n="input.submit"></button>
+            </form>
+            <div class="buttons">
+                <button id="retry" type="button" class="primary" data-i18n="result.retry" hidden></button>
+                <button id="next" type="button" class="primary"></button>
+                <button id="fix" type="button" data-i18n="result.fix"></button>
+                <button id="finish" type="button" data-i18n="result.finish"></button>
+            </div>
+        </section>
+
+        <section id="summary" class="screen" hidden>
+            <h2 data-i18n="summary.title"></h2>
+            <p id="accuracy"></p>
+            <ol id="summaryList" class="summary-list"></ol>
+            <div class="buttons">
+                <button id="restart" type="button" class="primary" data-i18n="summary.restart"></button>
+            </div>
+        </section>
     </main>
 
     <!-- Must always match APP_VERSION in sw.js -->
-    <script>var PAGE_VERSION = '0.01';</script>
+    <script>var PAGE_VERSION = '0.02';</script>
     <script src="config.js"></script>
     <script src="i18n.js"></script>
+    <script src="words.js"></script>
+    <script src="speech.js"></script>
     <script src="controls-config.js"></script>
     <script src="touch-controls.js"></script>
     <script src="app.js"></script>
@@ -43,9 +103,9 @@
 
             // Reload onto the new version, at most once per session: the cache
             // can briefly serve an old page, which would otherwise loop.
-            // TODO: once there are rounds to interrupt, reload only between them.
+            // Mid-game it waits: the next visit gets the new version anyway.
             function handleUpdate() {
-                if (updateHandled) return;
+                if (updateHandled || !App.isIdle()) return;
                 updateHandled = true;
                 try {
                     if (sessionStorage.getItem(refreshKey)) return;
@@ -53,7 +113,7 @@
                 } catch (e) {
                     return; // Can't guard against a loop, so wait for the next visit
                 }
-                setTimeout(function () { window.location.reload(); }, 1000);
+                window.location.reload();
             }
 
             sw.addEventListener('message', function (event) {
