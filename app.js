@@ -223,7 +223,8 @@ const App = (() => {
         const few = data.total < FEW_ANSWERS;
         if (!counted) $('cloudNote').textContent = t('cloud.notCounted');
         else $('cloudNote').textContent = few ? t('cloud.first') : t('cloud.total', { count: data.total });
-        $('cloudDetail').textContent = few ? t('cloud.rule') : '';
+        // Only explain the two-person rule while the server is applying it
+        $('cloudDetail').textContent = data.minCount > 1 ? t('cloud.rule') : '';
 
         // Biggest in the middle: place by size, alternating right and left
         items.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
