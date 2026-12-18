@@ -20,9 +20,20 @@ const Speech = (() => {
         'language-not-supported': 'unavailable'
     };
 
-    /** Some browsers add sentence punctuation to a single spoken word. */
+    // Thinking noises: uh, um, uhm, er, erm, hm, hmm, mm, ah. Keep in step
+    // with FILLER in the back end's cloud.py.
+    const FILLER = '(?:u+h+m*|u+m+|e+r+m*|h+m+|m+m+|a+h+)';
+    const LEADING_FILLERS = new RegExp(`^(?:${FILLER}[\\s.,…!?-]+)+`, 'i');
+    const TRAILING_FILLERS = new RegExp(`(?:[\\s.,…!?-]+${FILLER})+$`, 'i');
+
+    /**
+     * Tidy what was heard or typed: some browsers add sentence punctuation to
+     * a single spoken word, and "uh... TV" should be "TV". A filler alone
+     * ("um") is kept: it is an answer in its own right.
+     */
     function clean(text) {
-        return text.replace(/\s+/g, ' ').replace(/[\s.,!?;:…]+$/, '').trim();
+        const tidy = text.replace(/\s+/g, ' ').replace(/[\s.,!?;:…]+$/, '').trim();
+        return tidy.replace(LEADING_FILLERS, '').replace(TRAILING_FILLERS, '') || tidy;
     }
 
     /** Distinct cleaned texts, ignoring case, in their original order. */
