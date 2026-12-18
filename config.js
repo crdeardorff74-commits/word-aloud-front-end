@@ -8,9 +8,9 @@ const PROJECT_NAME = 'Sayciety';   // Display name: titles, i18n, zip filename
 const PROJECT_SLUG = 'sayciety';   // Stable ASCII id: cache and storage keys
 
 const AppConfig = {
-    // TODO: set once the back end is deployed on Render,
-    // e.g. 'https://<service>.onrender.com/api'
-    APP_API: '',
+    // The back end's address, without a trailing slash. If empty, the app
+    // still plays but saves nothing and shows no clouds.
+    APP_API: 'https://sayciety-back-end.onrender.com',
 
     // TODO: set if the app uses Official Intelligence accounts or settings sync
     AUTH_API: ''

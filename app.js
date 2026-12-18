@@ -1,12 +1,12 @@
 /**
- * Entry point and game flow: start -> (round -> result) per word -> summary.
- * Loaded last, at the end of <body>, so the DOM is ready.
- *
- * Prototype: answers live in memory only and nothing is sent to a server.
+ * Entry point and game flow: start -> (round -> result with cloud) per word
+ * -> summary. Loaded last, at the end of <body>, so the DOM is ready.
  */
 const App = (() => {
     const ANSWER_LANG = 'en-US';   // The word list is English only for now
     const LIMIT_MS = 5000;         // Time to start speaking or typing
+    const FEW_ANSWERS = 10;        // Below this, explain why the cloud looks empty
+    const PROGRESS_KEY = `${PROJECT_SLUG}_progress`;
 
     const $ = (id) => document.getElementById(id);
     const t = I18n.t;
@@ -14,11 +14,12 @@ const App = (() => {
     let screen = 'start';
     let mode = 'speech';     // 'speech' or 'typing'; sticky between words
     let index = 0;           // Position in WORDS
-    let entries = [];        // One per word reached, see newEntry()
+    let entries = [];        // By word index, for words reached this visit; see newEntry()
     let listener = null;     // Active Speech.listen() handle
     let typingTimer = null;
     let typingReadyAt = 0;
     let typingReactionMs = null;
+    let cloudToken = 0;      // Identifies the newest cloud request; older ones are ignored
 
     // ─── Helpers ───
 
@@ -47,6 +48,22 @@ const App = (() => {
     });
 
     const progress = () => t('round.progress', { current: index + 1, total: WORDS.length });
+
+    /** The next word this browser hasn't had yet; starts over after the last. */
+    function loadProgress() {
+        try {
+            const saved = parseInt(localStorage.getItem(PROGRESS_KEY), 10);
+            return saved > 0 && saved < WORDS.length ? saved : 0;
+        } catch (e) {
+            return 0;
+        }
+    }
+
+    function saveProgress(nextIndex) {
+        try {
+            localStorage.setItem(PROGRESS_KEY, String(nextIndex));
+        } catch (e) { /* starts from the first word next visit */ }
+    }
 
     /** 'running' restarts the countdown, 'held' freezes it, '' hides it. */
     function setTimerBar(state) {
@@ -128,7 +145,7 @@ const App = (() => {
             }
             if (result.status === 'ok') {
                 entry().answer = result.texts[0];
-                showAnswer('result.youSaid', result.texts.slice(1, 4));
+                showAnswer('result.youSaid', result.texts.slice(1, 4), false);
             } else if (result.status === 'unheard') {
                 // Answered in time; the recognizer failed, so they may repeat it
                 entry().repeated = true;
@@ -153,7 +170,7 @@ const App = (() => {
 
         typingReadyAt = performance.now();
         typingReactionMs = null;
-        typingTimer = setTimeout(() => showNoAnswer('result.timeout'), LIMIT_MS);
+        typingTimer = setTimeout(() => showNoAnswer('result.timeout', false), LIMIT_MS);
     }
 
     function onTypeInput() {
@@ -170,7 +187,7 @@ const App = (() => {
         clearTimeout(typingTimer);
         entry().answer = text;
         entry().reactionMs = typingReactionMs;
-        showAnswer('result.youTyped', []);
+        showAnswer('result.youTyped', [], false);
     }
 
     function switchMode() {
@@ -178,9 +195,81 @@ const App = (() => {
         startRound();
     }
 
+    // ─── Cloud ───
+
+    /** Show a cloud once load() resolves. counted: the player's answer is in it. */
+    function requestCloud(load, counted) {
+        if (!Api.enabled) return;
+        const token = ++cloudToken;
+        $('cloudBox').hidden = false;
+        $('cloudNote').textContent = t('cloud.loading');
+        $('cloudDetail').textContent = '';
+        $('cloud').replaceChildren();
+        load().then((data) => {
+            if (token === cloudToken) renderCloud(data, counted);
+        }, () => {
+            if (token !== cloudToken) return;
+            $('cloudNote').textContent = counted
+                ? `${t('cloud.failed')} ${t('cloud.later')}` : t('cloud.failed');
+        });
+    }
+
+    function renderCloud(data, counted) {
+        const items = data.items.slice();
+        // The player always sees their own answer, public yet or not
+        if (data.yours && !items.some((item) => item.text === data.yours)) {
+            items.push({ text: data.yours, count: Math.max(1, data.yoursCount) });
+        }
+        const few = data.total < FEW_ANSWERS;
+        if (!counted) $('cloudNote').textContent = t('cloud.notCounted');
+        else $('cloudNote').textContent = few ? t('cloud.first') : t('cloud.total', { count: data.total });
+        $('cloudDetail').textContent = few ? t('cloud.rule') : '';
+
+        // Biggest in the middle: place by size, alternating right and left
+        items.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+        const arranged = [];
+        items.forEach((item, position) => {
+            if (position % 2) arranged.unshift(item);
+            else arranged.push(item);
+        });
+
+        const max = Math.max(1, ...items.map((item) => item.count));
+        const size = (count) => 0.9 + 1.7 * (max > 1 ? Math.log(count) / Math.log(max) : 0);
+
+        $('cloud').replaceChildren(...arranged.map((item) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = item.text === data.yours ? 'cloud-word mine' : 'cloud-word';
+            button.lang = 'en';
+            button.textContent = item.text;
+            button.style.fontSize = `${size(item.count).toFixed(2)}em`;
+            button.addEventListener('click', () => {
+                $('cloudDetail').textContent = `${item.text}: ${item.count}`;
+            });
+            return button;
+        }));
+    }
+
+    function sendAnswer(corrected) {
+        const sent = entry();
+        requestCloud(() => Api.submit({
+            word: sent.word,
+            answer: sent.answer,
+            reactionMs: sent.reactionMs,
+            mode,
+            repeated: sent.repeated,
+            corrected,
+            firstHeard: sent.firstHeard,
+            version: PAGE_VERSION,
+            language: I18n.getBrowserLanguage()
+        }), true);
+    }
+
     // ─── Result ───
 
     function showResult() {
+        cloudToken += 1;   // Whatever was loading belongs to an earlier screen
+        $('cloudBox').hidden = true;
         $('resultProgress').textContent = progress();
         $('resultCue').textContent = entry().word;
         $('fixForm').hidden = true;
@@ -190,7 +279,8 @@ const App = (() => {
         $('next').focus();
     }
 
-    function showAnswer(labelKey, alternatives) {
+    /** corrected: the player changed an answer that was already sent. */
+    function showAnswer(labelKey, alternatives, corrected) {
         $('resultLabel').textContent = t(labelKey);
         $('answer').textContent = entry().answer;
         $('reaction').textContent = entry().reactionMs === null
@@ -210,11 +300,15 @@ const App = (() => {
             button.addEventListener('click', () => useCorrection(text));
             return button;
         }));
+
+        saveProgress(index + 1);
+        sendAnswer(corrected);
     }
 
     /**
      * Too slow means no second chance: a considered answer isn't a gut one.
-     * canRepeat is only for an answer given in time that wasn't understood.
+     * The player still sees the cloud, without adding to it. canRepeat is
+     * only for an answer given in time that wasn't understood.
      */
     function showNoAnswer(messageKey, canRepeat) {
         stopRound();
@@ -227,12 +321,19 @@ const App = (() => {
         $('retry').hidden = !canRepeat;
         $('fix').hidden = !canRepeat;
         $(canRepeat ? 'retry' : 'next').focus();
+
+        if (!canRepeat) {
+            saveProgress(index + 1);
+            const word = entry().word;
+            requestCloud(() => Api.cloud(word), false);
+        }
     }
 
-    /** The player corrected what was heard; the reaction time still stands. */
+    /** A different answer than first shown; the reaction time still stands. */
     function useCorrection(text) {
+        const corrected = entry().answer !== '';   // Otherwise it's "Type it" after not being understood
         entry().answer = text;
-        showAnswer(mode === 'speech' ? 'result.youSaid' : 'result.youTyped', []);
+        showAnswer(mode === 'speech' ? 'result.youSaid' : 'result.youTyped', [], corrected);
     }
 
     function openFix() {
@@ -252,6 +353,7 @@ const App = (() => {
 
     function next() {
         index += 1;
+        saveProgress(index);
         if (index < WORDS.length) startRound();
         else showSummary();
     }
@@ -260,7 +362,7 @@ const App = (() => {
 
     function start(startMode) {
         mode = startMode;
-        index = 0;
+        index = loadProgress();
         entries = [];
         startRound();
     }
@@ -270,6 +372,7 @@ const App = (() => {
         $('englishNote').hidden = I18n.getLanguage() === 'en';
         $('unsupported').hidden = Speech.supported;
         $('privacy').hidden = !Speech.supported;
+        $('saved').hidden = !Api.enabled;
         $('startSpeech').hidden = !Speech.supported;
         showScreen('start');
         $(Speech.supported ? 'startSpeech' : 'startTyping').focus();
@@ -277,12 +380,13 @@ const App = (() => {
 
     function showSummary() {
         stopRound();
-        const spoken = entries.filter((e) => e.firstHeard !== null);
+        const played = entries.filter(Boolean);
+        const spoken = played.filter((e) => e.firstHeard !== null);
         const right = spoken.filter((e) => e.firstHeard && e.firstHeard === e.answer);
         $('accuracy').hidden = spoken.length === 0;
         $('accuracy').textContent = t('summary.accuracy', { right: right.length, total: spoken.length });
 
-        $('summaryList').replaceChildren(...entries.map((e) => {
+        $('summaryList').replaceChildren(...played.map((e) => {
             const item = document.createElement('li');
             const word = document.createElement('span');
             word.className = 'summary-word';
@@ -311,6 +415,7 @@ const App = (() => {
         document.title = PROJECT_NAME;
         ControlsConfig.init();
         initTouchControls();
+        Api.wake();
 
         $('startSpeech').addEventListener('click', () => start('speech'));
         $('startTyping').addEventListener('click', () => start('typing'));
@@ -333,7 +438,7 @@ const App = (() => {
 
         // Don't keep listening, or run the clock down, in a hidden tab
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden && screen === 'round') showNoAnswer('result.paused');
+            if (document.hidden && screen === 'round') showNoAnswer('result.paused', false);
         });
 
         showStart();

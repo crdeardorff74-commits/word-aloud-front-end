@@ -225,6 +225,48 @@ input:focus-visible {
     gap: 0.5rem;
 }
 
+.cloud-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15em 0.7em;
+    min-height: 3rem;
+}
+
+button.cloud-word {
+    min-height: 0;
+    padding: 0.05em 0.15em;
+    line-height: 1.15;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0.2em;
+    overflow-wrap: anywhere;
+}
+
+button.cloud-word:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+button.cloud-word.mine {
+    color: var(--accent-light);
+    border-bottom-color: var(--accent);
+}
+
+#cloudDetail {
+    min-height: 1.4em;
+}
+
 .entry-form {
     display: flex;
     gap: 0.5rem;

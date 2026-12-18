@@ -29,6 +29,7 @@
                 <button id="startTyping" type="button" data-i18n="start.type"></button>
             </div>
             <p id="privacy" class="small" data-i18n="start.privacy"></p>
+            <p id="saved" class="small" data-i18n="start.saved"></p>
         </section>
 
         <section id="round" class="screen" hidden>
@@ -61,6 +62,11 @@
                 <input id="fixInput" type="text" maxlength="60" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-labelledby="resultLabel">
                 <button type="submit" class="primary" data-i18n="input.submit"></button>
             </form>
+            <div id="cloudBox" class="cloud-box" hidden>
+                <p id="cloudNote" class="small" aria-live="polite"></p>
+                <div id="cloud" class="cloud" dir="ltr"></div>
+                <p id="cloudDetail" class="small" dir="auto" aria-live="polite"></p>
+            </div>
             <div class="buttons">
                 <button id="retry" type="button" class="primary" data-i18n="result.sayAgain" hidden></button>
                 <button id="next" type="button" class="primary"></button>
@@ -80,11 +86,12 @@
     </main>
 
     <!-- Must always match APP_VERSION in sw.js -->
-    <script>var PAGE_VERSION = '0.03';</script>
+    <script>var PAGE_VERSION = '0.04';</script>
     <script src="config.js"></script>
     <script src="i18n.js"></script>
     <script src="words.js"></script>
     <script src="speech.js"></script>
+    <script src="api.js"></script>
     <script src="controls-config.js"></script>
     <script src="touch-controls.js"></script>
     <script src="app.js"></script>
