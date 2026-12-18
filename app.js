@@ -34,7 +34,8 @@ const App = (() => {
             word,
             answer: '',        // What the player settled on
             firstHeard: null,  // First speech attempt; '' if nothing was recognized
-            reactionMs: null
+            reactionMs: null,
+            repeated: false    // Not understood at first, so said or typed again
         };
     }
 
@@ -121,12 +122,19 @@ const App = (() => {
             if (result.status !== 'timeout' && entry().firstHeard === null) {
                 entry().firstHeard = result.status === 'ok' ? result.texts[0] : '';
             }
+            // A repeated answer keeps the reaction time of its first attempt
+            if (entry().reactionMs === null && result.reactionMs != null) {
+                entry().reactionMs = result.reactionMs;
+            }
             if (result.status === 'ok') {
                 entry().answer = result.texts[0];
-                entry().reactionMs = result.reactionMs;
                 showAnswer('result.youSaid', result.texts.slice(1, 4));
+            } else if (result.status === 'unheard') {
+                // Answered in time; the recognizer failed, so they may repeat it
+                entry().repeated = true;
+                showNoAnswer('result.unheard', true);
             } else {
-                showNoAnswer(`result.${result.status}`);
+                showNoAnswer('result.timeout', false);
             }
         });
     }
@@ -189,6 +197,7 @@ const App = (() => {
             ? '' : t('result.reaction', { seconds: seconds(entry().reactionMs) });
         $('next').textContent = t('result.next');
         $('retry').hidden = true;
+        $('fix').textContent = t('result.fix');
         showResult();
 
         $('alternatives').hidden = alternatives.length === 0;
@@ -203,15 +212,21 @@ const App = (() => {
         }));
     }
 
-    function showNoAnswer(messageKey) {
+    /**
+     * Too slow means no second chance: a considered answer isn't a gut one.
+     * canRepeat is only for an answer given in time that wasn't understood.
+     */
+    function showNoAnswer(messageKey, canRepeat) {
         stopRound();
         $('resultLabel').textContent = t(messageKey);
         $('answer').textContent = '';
         $('reaction').textContent = '';
-        $('next').textContent = t('result.skip');
-        $('retry').hidden = false;
+        $('next').textContent = t(canRepeat ? 'result.skip' : 'result.next');
+        $('fix').textContent = t('result.typeIt');
         showResult();
-        $('retry').focus();
+        $('retry').hidden = !canRepeat;
+        $('fix').hidden = !canRepeat;
+        $(canRepeat ? 'retry' : 'next').focus();
     }
 
     /** The player corrected what was heard; the reaction time still stands. */

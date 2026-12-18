@@ -48,7 +48,7 @@ const Speech = (() => {
      * @returns {{result: Promise<Object>, cancel: Function}} result resolves to
      *   { status: 'ok', texts, reactionMs }  best guess first
      *   { status: 'timeout' }                nothing said in time
-     *   { status: 'unheard' }                sound, but no words recognized
+     *   { status: 'unheard', reactionMs }    spoke in time, but no words recognized
      *   { status: 'error', reason }          'denied', 'noMic' or 'unavailable'
      *   and never resolves after cancel().
      */
@@ -77,7 +77,8 @@ const Speech = (() => {
             if (reason) return { status: 'error', reason };
             // Ended before the microphone was ever live, with no explanation
             if (readyAt === null) return { status: 'error', reason: 'unavailable' };
-            return { status: timedOut ? 'timeout' : 'unheard' };
+            if (timedOut) return { status: 'timeout' };
+            return { status: 'unheard', reactionMs };
         }
 
         function finish() {
