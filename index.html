@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <!-- Filled from PROJECT_NAME by app.js -->
+    <title></title>
+
+    <meta name="theme-color" content="#0a0a2e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main id="app">
+        <h1 class="title" data-i18n="app.title"></h1>
+    </main>
+
+    <!-- Must always match APP_VERSION in sw.js -->
+    <script>var PAGE_VERSION = '0.01';</script>
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
+    <script src="controls-config.js"></script>
+    <script src="touch-controls.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+    if ('serviceWorker' in navigator) {
+        (function () {
+            var sw = navigator.serviceWorker;
+            var refreshKey = PROJECT_SLUG + '_sw_refreshed';
+            var updateHandled = false;
+
+            // A page loaded without a controller is a first visit: the initial
+            // install will claim it, but the page is already current, so
+            // version-less update signals must not reload it.
+            var loadedUncontrolled = !sw.controller;
+
+            // Reload onto the new version, at most once per session: the cache
+            // can briefly serve an old page, which would otherwise loop.
+            // TODO: once there are rounds to interrupt, reload only between them.
+            function handleUpdate() {
+                if (updateHandled) return;
+                updateHandled = true;
+                try {
+                    if (sessionStorage.getItem(refreshKey)) return;
+                    sessionStorage.setItem(refreshKey, '1');
+                } catch (e) {
+                    return; // Can't guard against a loop, so wait for the next visit
+                }
+                setTimeout(function () { window.location.reload(); }, 1000);
+            }
+
+            sw.addEventListener('message', function (event) {
+                var data = event.data || {};
+                if ((data.type === 'SW_UPDATED' || data.type === 'SW_VERSION') &&
+                    data.version !== PAGE_VERSION) {
+                    handleUpdate();
+                }
+            });
+
+            sw.addEventListener('controllerchange', function () {
+                if (!loadedUncontrolled) handleUpdate();
+            });
+
+            sw.register('/sw.js').then(function () {
+                // Catches an update that finished before the listeners existed
+                if (sw.controller) sw.controller.postMessage({ type: 'GET_VERSION' });
+            }).catch(function (err) {
+                console.warn('Service worker registration failed:', err);
+            });
+        })();
+    }
+    </script>
+</body>
+</html>

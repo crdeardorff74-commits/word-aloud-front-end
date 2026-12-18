@@ -1,0 +1,12 @@
+# Internal working docs: never published
+CLAUDE.md
+NOTES.md
+
+# Claude Code per-project settings
+.claude/
+
+# Windows shell artifact
+nul
+
+# The deploy zip is built from these same files
+*.zip

@@ -1,0 +1,75 @@
+/* All sizing uses relative units (rem, em, %, vw, vh, clamp(), min(), max()).
+   1-2px is allowed only for borders, outlines and shadow offsets. */
+
+:root {
+    --bg: #0a0a2e;
+    --bg-glow: #1c1c5a;
+    --accent-light: #FFD700;
+    --accent: #FFA500;
+    --accent-dark: #FF8C00;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* No native text selection or iOS callout (universal rule 10) */
+html {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+
+html,
+body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+body {
+    background: radial-gradient(circle at 50% 35%, var(--bg-glow), var(--bg) 70%);
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding:
+        max(1rem, env(safe-area-inset-top))
+        max(1rem, env(safe-area-inset-right))
+        max(1rem, env(safe-area-inset-bottom))
+        max(1rem, env(safe-area-inset-left));
+}
+
+.title {
+    font-size: clamp(2.5rem, 12vmin, 7rem);
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent) 50%, var(--accent-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
