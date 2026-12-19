@@ -4,12 +4,17 @@
  * Also loaded into the service worker by sw.js via importScripts(), so this
  * file must stay worker-safe: no window, document or localStorage references.
  */
-const PROJECT_NAME = 'Sayciety';   // Display name: titles, i18n, zip filename
-const PROJECT_SLUG = 'sayciety';   // Stable ASCII id: cache and storage keys
+const PROJECT_NAME = 'Word Aloud';   // Display name: titles, i18n, zip filename
+const PROJECT_SLUG = 'word-aloud';   // Stable ASCII id: cache and storage keys
+
+// Slugs this app used before. Data saved under them is carried over (app.js)
+// and their caches are cleaned up (sw.js).
+const LEGACY_SLUGS = ['sayciety'];
 
 const AppConfig = {
     // The back end's address, without a trailing slash. If empty, the app
-    // still plays but saves nothing and shows no clouds.
+    // still plays but saves nothing and shows no clouds. The Render service
+    // kept the app's earlier name; players never see this address.
     APP_API: 'https://sayciety-back-end.onrender.com',
 
     // TODO: set if the app uses Official Intelligence accounts or settings sync

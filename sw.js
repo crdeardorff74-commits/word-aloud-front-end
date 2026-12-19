@@ -2,7 +2,7 @@
 // /release bumps both together.
 importScripts('/config.js');   // PROJECT_SLUG
 
-const APP_VERSION = '0.06';
+const APP_VERSION = '0.07';
 const CACHE_NAME = `${PROJECT_SLUG}-v${APP_VERSION}`;
 
 // Precached for offline use. Every file listed must exist: one 404 fails the
@@ -29,13 +29,15 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// Remove this project's old caches, take control, then tell open pages
+// Remove this project's old caches (under earlier names too), take control,
+// then tell open pages
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
+        const prefixes = [PROJECT_SLUG, ...LEGACY_SLUGS].map((slug) => `${slug}-v`);
         const names = await caches.keys();
         await Promise.all(
             names
-                .filter((name) => name.startsWith(`${PROJECT_SLUG}-v`) && name !== CACHE_NAME)
+                .filter((name) => name !== CACHE_NAME && prefixes.some((prefix) => name.startsWith(prefix)))
                 .map((name) => caches.delete(name))
         );
         await self.clients.claim();

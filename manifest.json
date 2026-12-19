@@ -1,6 +1,6 @@
 {
-    "name": "Sayciety",
-    "short_name": "Sayciety",
+    "name": "Word Aloud",
+    "short_name": "Word Aloud",
     "start_url": "/",
     "display": "standalone",
     "orientation": "any",

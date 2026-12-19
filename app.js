@@ -49,6 +49,26 @@ const App = (() => {
 
     const progress = () => t('round.progress', { current: index + 1, total: WORDS.length });
 
+    /**
+     * Carry data saved under an earlier name of the app over to the current
+     * one, so a renamed app still knows its player and their place. Only works
+     * while the site's address is unchanged: storage belongs to the address.
+     */
+    function migrateStorage() {
+        try {
+            LEGACY_SLUGS.forEach((slug) => {
+                ['playerId', 'progress', 'outbox', 'lang'].forEach((name) => {
+                    const saved = localStorage.getItem(`${slug}_${name}`);
+                    if (saved === null) return;
+                    if (localStorage.getItem(`${PROJECT_SLUG}_${name}`) === null) {
+                        localStorage.setItem(`${PROJECT_SLUG}_${name}`, saved);
+                    }
+                    localStorage.removeItem(`${slug}_${name}`);
+                });
+            });
+        } catch (e) { /* storage unavailable: nothing to carry over */ }
+    }
+
     /** The next word this browser hasn't had yet; starts over after the last. */
     function loadProgress() {
         try {
@@ -412,6 +432,7 @@ const App = (() => {
     // ─── Wiring ───
 
     function init() {
+        migrateStorage();   // Before anything reads saved data
         I18n.init();
         document.title = PROJECT_NAME;
         ControlsConfig.init();
