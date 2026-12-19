@@ -7,7 +7,8 @@ const App = (() => {
     const LIMIT_MS = 5000;         // Time to start speaking or typing
     const CLOUD_ROOM = 20;         // Cloud width in em when the page can't be measured
     const FEW_ANSWERS = 10;        // Below this, explain why the cloud looks empty
-    const PROGRESS_KEY = `${PROJECT_SLUG}_progress`;
+    const SEEN_KEY = `${PROJECT_SLUG}_seen`;
+    const PROGRESS_KEY = `${PROJECT_SLUG}_progress`;   // Before v0.14; see loadSeen()
 
     const $ = (id) => document.getElementById(id);
     const t = I18n.t;
@@ -15,6 +16,7 @@ const App = (() => {
     let screen = 'start';
     let mode = 'speech';     // 'speech' or 'typing'; sticky between words
     let index = 0;           // Position in WORDS
+    let seen = new Set();    // Words this browser has been shown; see loadSeen()
     let entries = [];        // By word index, for words reached this visit; see newEntry()
     let listener = null;     // Active Speech.listen() handle
     let typingTimer = null;
@@ -48,7 +50,8 @@ const App = (() => {
         maximumFractionDigits: 1
     });
 
-    const progress = () => t('round.progress', { current: index + 1 });
+    // The player's own count, whatever the word's position in the list
+    const progress = () => t('round.progress', { current: seen.size + (seen.has(WORDS[index]) ? 0 : 1) });
 
     /**
      * Carry data saved under an earlier name of the app over to the current
@@ -58,7 +61,7 @@ const App = (() => {
     function migrateStorage() {
         try {
             LEGACY_SLUGS.forEach((slug) => {
-                ['playerId', 'progress', 'outbox', 'lang'].forEach((name) => {
+                ['playerId', 'progress', 'seen', 'outbox', 'lang'].forEach((name) => {
                     const saved = localStorage.getItem(`${slug}_${name}`);
                     if (saved === null) return;
                     if (localStorage.getItem(`${PROJECT_SLUG}_${name}`) === null) {
@@ -71,19 +74,48 @@ const App = (() => {
     }
 
     /** The next word this browser hasn't had yet; starts over after the last. */
-    function loadProgress() {
+    /**
+     * The words this browser has been shown, by the word itself and not by
+     * position, so words can be added anywhere in the list without anyone
+     * losing their place or being shown a word twice.
+     */
+    function loadSeen() {
+        let words = null;
         try {
-            const saved = parseInt(localStorage.getItem(PROGRESS_KEY), 10);
-            return saved > 0 && saved < WORDS.length ? saved : 0;
+            words = JSON.parse(localStorage.getItem(SEEN_KEY));
+            if (!Array.isArray(words)) {
+                // Until v0.13 the place was a number: that many of the 500
+                // words there were before the 2026-12-19 insertions
+                const place = parseInt(localStorage.getItem(PROGRESS_KEY), 10);
+                const original = WORDS.filter((word) => !WORDS_INSERTED.has(word));
+                words = place > 0 && place < original.length ? original.slice(0, place) : [];
+                localStorage.removeItem(PROGRESS_KEY);
+            }
         } catch (e) {
-            return 0;
+            words = Array.isArray(words) ? words : [];
         }
+        seen = new Set(words.filter((word) => WORDS.includes(word)));
+        saveSeen();
     }
 
-    function saveProgress(nextIndex) {
+    function saveSeen() {
         try {
-            localStorage.setItem(PROGRESS_KEY, String(nextIndex));
+            localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
         } catch (e) { /* starts from the first word next visit */ }
+    }
+
+    /** The player has had their one chance at the current word. */
+    function markSeen() {
+        seen.add(WORDS[index]);
+        saveSeen();
+    }
+
+    /** Position of the first word not seen yet, from a position on; -1 if none. */
+    function nextUnseen(from) {
+        for (let i = from; i < WORDS.length; i++) {
+            if (!seen.has(WORDS[i])) return i;
+        }
+        return -1;
     }
 
     /** 'running' restarts the countdown, 'held' freezes it, '' hides it. */
@@ -355,7 +387,7 @@ const App = (() => {
             return button;
         }));
 
-        saveProgress(index + 1);
+        markSeen();
         sendAnswer(corrected);
     }
 
@@ -376,7 +408,7 @@ const App = (() => {
         $(canRepeat ? 'retry' : 'next').focus();
 
         if (!canRepeat) {
-            saveProgress(index + 1);
+            markSeen();
             const word = entry().word;
             // Running out of time is recorded; looking away from the page isn't
             const ranOut = messageKey === 'result.timeout';
@@ -420,17 +452,25 @@ const App = (() => {
 
     function next() {
         reportGivenUp();
-        index += 1;
-        saveProgress(index);
-        if (index < WORDS.length) startRound();
-        else showSummary();
+        markSeen();
+        index = nextUnseen(index + 1);
+        if (index >= 0) {
+            startRound();
+        } else {
+            // Through the whole list: the next visit starts over
+            index = WORDS.length;
+            seen = new Set();
+            saveSeen();
+            showSummary();
+        }
     }
 
     // ─── Start and summary ───
 
     function start(startMode) {
         mode = startMode;
-        index = loadProgress();
+        loadSeen();
+        index = Math.max(0, nextUnseen(0));
         entries = [];
         startRound();
     }
