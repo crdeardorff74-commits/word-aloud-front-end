@@ -408,7 +408,18 @@ const App = (() => {
         if (text) useCorrection(text);
     }
 
+    /** Spoke in time, was never understood, and gave up: worth knowing about. */
+    function reportGivenUp() {
+        const left = entry();
+        if (!Api.enabled || !left || !left.repeated || left.answer || left.reported) return;
+        left.reported = true;
+        Api.timedOut({
+            word: left.word, kind: 'unheard', mode, version: PAGE_VERSION, language: I18n.getBrowserLanguage()
+        }).catch(() => {});
+    }
+
     function next() {
+        reportGivenUp();
         index += 1;
         saveProgress(index);
         if (index < WORDS.length) startRound();
@@ -436,6 +447,7 @@ const App = (() => {
     }
 
     function showSummary() {
+        reportGivenUp();
         stopRound();
         const played = entries.filter(Boolean);
         const spoken = played.filter((e) => e.firstHeard !== null);
