@@ -7,6 +7,7 @@
 const Api = (() => {
     const PLAYER_KEY = `${PROJECT_SLUG}_playerId`;
     const OUTBOX_KEY = `${PROJECT_SLUG}_outbox`;
+    const TEST_KEY = `${PROJECT_SLUG}_test`;
     const TIMEOUT_MS = 20000;   // A sleeping free-tier server takes a while to wake
     const OUTBOX_LIMIT = 100;
 
@@ -37,6 +38,23 @@ const Api = (() => {
         const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
         return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
     }
+
+    /**
+     * Test mode: answers are sent marked as test data, so trying things out
+     * never counts as a real answer. Opening the app with ?test=true turns it
+     * on for this browser until ?test=false turns it off.
+     */
+    function readTestMode() {
+        let asked = null;
+        try {
+            asked = new URLSearchParams(location.search).get('test');
+        } catch (e) { /* no address to read: keep what was saved */ }
+        if (asked === 'true') write(TEST_KEY, true);
+        if (asked === 'false') write(TEST_KEY, false);
+        return read(TEST_KEY, false) === true;
+    }
+    const testMode = readTestMode();
+    const marked = (payload) => (testMode ? { ...payload, test: true } : payload);
 
     function getPlayerId() {
         if (playerId) return playerId;
@@ -93,7 +111,7 @@ const Api = (() => {
 
     /** Send an answer. Resolves to the word's cloud. */
     async function submit(answer) {
-        const payload = { ...answer, playerId: getPlayerId() };
+        const payload = marked({ ...answer, playerId: getPlayerId() });
         try {
             const cloud = await request('/api/answers', payload);
             write(OUTBOX_KEY, withoutWord(read(OUTBOX_KEY, []), payload.word));
@@ -112,7 +130,7 @@ const Api = (() => {
      * word's cloud. Like an answer, it waits in the outbox if it can't go now.
      */
     async function timedOut(details) {
-        const payload = { ...details, timedOut: true, playerId: getPlayerId() };
+        const payload = marked({ ...details, timedOut: true, playerId: getPlayerId() });
         try {
             return await request('/api/timeouts', payload);
         } catch (error) {
@@ -134,5 +152,5 @@ const Api = (() => {
         request('/').catch(() => {}).then(flushOutbox);
     }
 
-    return { enabled, submit, timedOut, cloud, wake };
+    return { enabled, testMode, submit, timedOut, cloud, wake };
 })();

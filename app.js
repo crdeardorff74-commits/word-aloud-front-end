@@ -441,6 +441,7 @@ const App = (() => {
         $('unsupported').hidden = Speech.supported;
         $('privacy').hidden = !Speech.supported;
         $('saved').hidden = !Api.enabled;
+        $('testMode').hidden = !(Api.enabled && Api.testMode);
         $('startSpeech').hidden = !Speech.supported;
         showScreen('start');
         $(Speech.supported ? 'startSpeech' : 'startTyping').focus();
