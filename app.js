@@ -262,15 +262,19 @@ const App = (() => {
     }
 
     function renderCloud(data, counted) {
-        const items = data.items.slice();
+        // The player's own entry is shown in the form they gave ("lights"),
+        // even when it was counted together with another form ("light")
+        const own = data.yoursText || data.yours;
+        const items = data.items.map((item) => (
+            item.text === data.yours ? { text: own, count: item.count, mine: true } : item));
         // The player always sees their own answer, public yet or not
-        if (data.yours && !items.some((item) => item.text === data.yours)) {
-            items.push({ text: data.yours, count: Math.max(1, data.yoursCount) });
+        if (data.yours && !items.some((item) => item.mine)) {
+            items.push({ text: own, count: Math.max(1, data.yoursCount), mine: true });
         }
         const few = data.total < FEW_ANSWERS;
         if (!counted) $('cloudNote').textContent = t('cloud.notCounted');
         // The server kept an earlier answer to this word instead of this one
-        else if (data.saved === false && data.yours) $('cloudNote').textContent = t('cloud.alreadyAnswered', { answer: data.yours });
+        else if (data.saved === false && data.yours) $('cloudNote').textContent = t('cloud.alreadyAnswered', { answer: own });
         else $('cloudNote').textContent = few ? t('cloud.first') : t('cloud.total', { count: data.total });
         // Only explain the two-person rule while the server is applying it
         $('cloudDetail').textContent = data.minCount > 1 ? t('cloud.rule') : '';
@@ -289,7 +293,7 @@ const App = (() => {
         cloud.replaceChildren(...layout.words.map((word) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = word.text === data.yours ? 'cloud-word mine' : 'cloud-word';
+            button.className = word.mine ? 'cloud-word mine' : 'cloud-word';
             button.lang = 'en';
             button.textContent = word.text;
             button.style.fontSize = `${word.size.toFixed(3)}em`;
