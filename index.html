@@ -38,7 +38,8 @@
             <div class="buttons">
                 <button id="startSpeech" type="button" class="primary" data-i18n="start.speak"></button>
                 <button id="startTyping" type="button" data-i18n="start.type"></button>
-                <button id="shareStart" type="button" data-i18n="share.button"></button>
+                <button id="shareStart" type="button" class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/></svg><span data-i18n="share.button"></span></button>
+                <button id="installButton" type="button" data-i18n="install.button" hidden></button>
             </div>
             <p id="privacy" class="small" data-i18n="start.privacy"></p>
             <p id="saved" class="small" data-i18n="start.saved"></p>
@@ -93,7 +94,7 @@
             <ol id="summaryList" class="summary-list"></ol>
             <div class="buttons">
                 <button id="restart" type="button" class="primary" data-i18n="summary.restart"></button>
-                <button id="shareSummary" type="button" data-i18n="share.button"></button>
+                <button id="shareSummary" type="button" class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/></svg><span data-i18n="share.button"></span></button>
             </div>
         </section>
     </main>
@@ -115,8 +116,22 @@
         </div>
     </div>
 
+    <!-- iPhone and iPad only: how to add the app to the Home Screen -->
+    <div id="installOverlay" class="overlay" hidden>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+            <h2 id="installTitle" data-i18n="install.button"></h2>
+            <ol class="install-steps">
+                <li><span data-i18n-html="install.ios1"></span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></li>
+                <li data-i18n-html="install.ios2"></li>
+                <li data-i18n-html="install.ios3"></li>
+            </ol>
+            <p class="small" data-i18n="install.iosNote"></p>
+            <button id="installClose" type="button" data-i18n="share.close"></button>
+        </div>
+    </div>
+
     <!-- Must always match APP_VERSION in sw.js -->
-    <script>var PAGE_VERSION = '0.16';</script>
+    <script>var PAGE_VERSION = '0.17';</script>
     <script src="config.js"></script>
     <script src="audience.js"></script>
     <script src="i18n.js"></script>
@@ -125,6 +140,7 @@
     <script src="api.js"></script>
     <script src="tracking.js"></script>
     <script src="share.js"></script>
+    <script src="install.js"></script>
     <script src="cloud-layout.js"></script>
     <script src="controls-config.js"></script>
     <script src="touch-controls.js"></script>

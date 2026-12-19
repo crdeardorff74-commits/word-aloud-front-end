@@ -2,7 +2,7 @@
 // /release bumps both together.
 importScripts('/config.js');   // PROJECT_SLUG
 
-const APP_VERSION = '0.16';
+const APP_VERSION = '0.17';
 const CACHE_NAME = `${PROJECT_SLUG}-v${APP_VERSION}`;
 
 // Precached for offline use. Every file listed must exist: one 404 fails the
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
     '/api.js',
     '/tracking.js',
     '/share.js',
+    '/install.js',
     '/cloud-layout.js',
     '/controls-config.js',
     '/touch-controls.js',

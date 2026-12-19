@@ -5,8 +5,8 @@
  * fading as they go, with a short trail while they're still close.
  *
  * Drawn on a fixed full-window canvas behind the page (#starfield in
- * styles.css). Unlike the site's, the canvas is see-through, so the stars
- * sit on this app's own blue glow. With prefers-reduced-motion the field is
+ * styles.css). The canvas is see-through; the page's background behind it
+ * is the site's black (--space in styles.css). With prefers-reduced-motion the field is
  * drawn once and stays still. requestAnimationFrame pauses in hidden tabs.
  */
 (() => {

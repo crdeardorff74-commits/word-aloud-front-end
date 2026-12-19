@@ -540,6 +540,7 @@ const App = (() => {
         Api.wake();
         Tracking.init();
         Share.init();
+        Install.init();
 
         $('startSpeech').addEventListener('click', () => start('speech'));
         $('startTyping').addEventListener('click', () => start('typing'));

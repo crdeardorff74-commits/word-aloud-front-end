@@ -2,8 +2,8 @@
    1-2px is allowed only for borders, outlines and shadow offsets. */
 
 :root {
-    --bg: #0a0a2e;
-    --bg-glow: #1c1c5a;
+    --bg: #0a0a2e;         /* The panel's blue, and text on the amber buttons */
+    --space: #0d0d14;      /* Behind the stars: the Official Intelligence site's black */
     --accent-light: #FFD700;
     --accent: #FFA500;
     --accent-dark: #FF8C00;
@@ -46,7 +46,7 @@ body {
 }
 
 body {
-    background: radial-gradient(circle at 50% 35%, var(--bg-glow), var(--bg) 70%);
+    background: var(--space);
     color: #fff;
     font-family: Arial, sans-serif;
 }
@@ -55,7 +55,7 @@ body {
     display: none !important;
 }
 
-/* The moving stars (starfield.js), behind everything and over the glow */
+/* The moving stars (starfield.js), behind everything */
 #starfield {
     position: fixed;
     inset: 0;
@@ -375,6 +375,35 @@ input[type="text"] {
 
 .share-native {
     grid-column: 1 / -1;
+}
+
+/* A button with an icon before its text */
+.with-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+}
+
+.with-icon svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    fill: currentColor;
+}
+
+.install-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-inline-start: 1.5em;
+    text-align: start;
+}
+
+.install-steps svg {
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.25em;
 }
 
 @media (prefers-reduced-motion: reduce) {

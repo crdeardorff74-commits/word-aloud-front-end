@@ -82,7 +82,12 @@ const I18n = (() => {
             'share.copyLink': 'Copy link',
             'share.copied': 'Copied!',
             'share.text': PROJECT_NAME + ': ' + 'A word appears and you say the first thing that comes to mind. Then you see what everyone else said.',
-            'share.close': 'Close'
+            'share.close': 'Close',
+            'install.button': 'Install app',
+            'install.ios1': 'Tap <b>Share</b> in your browser. It may be behind the <b>•••</b> button.',
+            'install.ios2': 'Scroll down if you need to, and tap <b>Add to Home Screen</b>.',
+            'install.ios3': 'Tap <b>Add</b>.',
+            'install.iosNote': 'Don’t see it? Open this page in Safari and try again.'
         },
         es: {
             'start.tagline': 'Di lo primero que se te ocurra.',
@@ -136,7 +141,12 @@ const I18n = (() => {
             'share.copyLink': 'Copiar enlace',
             'share.copied': '¡Copiado!',
             'share.text': PROJECT_NAME + ': ' + 'Aparece una palabra y dices lo primero que se te ocurre. Luego ves lo que dijeron los demás.',
-            'share.close': 'Cerrar'
+            'share.close': 'Cerrar',
+            'install.button': 'Instalar app',
+            'install.ios1': 'Toca <b>Compartir</b> en tu navegador. Puede estar en el botón <b>•••</b>.',
+            'install.ios2': 'Baja si hace falta y toca <b>Añadir a pantalla de inicio</b>.',
+            'install.ios3': 'Toca <b>Añadir</b>.',
+            'install.iosNote': '¿No lo ves? Abre esta página en Safari e inténtalo de nuevo.'
         },
         fr: {
             'start.tagline': "Dites la première chose qui vous vient à l'esprit.",
@@ -190,7 +200,12 @@ const I18n = (() => {
             'share.copyLink': 'Copier le lien',
             'share.copied': 'Copié !',
             'share.text': PROJECT_NAME + ': ' + 'Un mot apparaît et vous dites la première chose qui vous vient à l’esprit. Puis vous voyez ce que les autres ont dit.',
-            'share.close': 'Fermer'
+            'share.close': 'Fermer',
+            'install.button': "Installer l'app",
+            'install.ios1': 'Touchez <b>Partager</b> dans votre navigateur. Il peut se trouver derrière le bouton <b>•••</b>.',
+            'install.ios2': 'Faites défiler si besoin, puis touchez <b>Sur l’écran d’accueil</b>.',
+            'install.ios3': 'Touchez <b>Ajouter</b>.',
+            'install.iosNote': 'Vous ne le voyez pas ? Ouvrez cette page dans Safari et réessayez.'
         },
         de: {
             'start.tagline': 'Sag das Erste, was dir einfällt.',
@@ -244,7 +259,12 @@ const I18n = (() => {
             'share.copyLink': 'Link kopieren',
             'share.copied': 'Kopiert!',
             'share.text': PROJECT_NAME + ': ' + 'Ein Wort erscheint und du sagst das Erste, was dir einfällt. Dann siehst du, was alle anderen gesagt haben.',
-            'share.close': 'Schließen'
+            'share.close': 'Schließen',
+            'install.button': 'App installieren',
+            'install.ios1': 'Tippe in deinem Browser auf <b>Teilen</b>. Es kann hinter der Taste <b>•••</b> stecken.',
+            'install.ios2': 'Scrolle bei Bedarf nach unten und tippe auf <b>Zum Home-Bildschirm</b>.',
+            'install.ios3': 'Tippe auf <b>Hinzufügen</b>.',
+            'install.iosNote': 'Nicht zu sehen? Öffne diese Seite in Safari und versuch es noch einmal.'
         },
         pt: {
             'start.tagline': 'Diga a primeira coisa que vier à mente.',
@@ -298,7 +318,12 @@ const I18n = (() => {
             'share.copyLink': 'Copiar link',
             'share.copied': 'Copiado!',
             'share.text': PROJECT_NAME + ': ' + 'Uma palavra aparece e você diz a primeira coisa que vier à mente. Depois vê o que os outros disseram.',
-            'share.close': 'Fechar'
+            'share.close': 'Fechar',
+            'install.button': 'Instalar app',
+            'install.ios1': 'Toque em <b>Compartilhar</b> no navegador. Pode estar no botão <b>•••</b>.',
+            'install.ios2': 'Role para baixo se precisar e toque em <b>Adicionar à Tela de Início</b>.',
+            'install.ios3': 'Toque em <b>Adicionar</b>.',
+            'install.iosNote': 'Não apareceu? Abra esta página no Safari e tente de novo.'
         },
         ja: {
             'start.tagline': '最初に思い浮かんだことを言ってください。',
@@ -352,7 +377,12 @@ const I18n = (() => {
             'share.copyLink': 'リンクをコピー',
             'share.copied': 'コピーしました！',
             'share.text': PROJECT_NAME + ': ' + '言葉が表示されたら、最初に思い浮かんだことを言うだけ。そのあと、みんなの答えが見られます。',
-            'share.close': '閉じる'
+            'share.close': '閉じる',
+            'install.button': 'アプリをインストール',
+            'install.ios1': 'ブラウザの<b>共有</b>をタップします。<b>•••</b>ボタンの中にあることもあります。',
+            'install.ios2': '必要なら下にスクロールして、<b>ホーム画面に追加</b>をタップします。',
+            'install.ios3': '<b>追加</b>をタップします。',
+            'install.iosNote': '見つからないときは、このページをSafariで開いてもう一度お試しください。'
         },
         ko: {
             'start.tagline': '가장 먼저 떠오르는 것을 말해 보세요.',
@@ -406,7 +436,12 @@ const I18n = (() => {
             'share.copyLink': '링크 복사',
             'share.copied': '복사됨!',
             'share.text': PROJECT_NAME + ': ' + '단어가 나타나면 가장 먼저 떠오르는 것을 말하세요. 그런 다음 다른 사람들의 답을 볼 수 있습니다.',
-            'share.close': '닫기'
+            'share.close': '닫기',
+            'install.button': '앱 설치',
+            'install.ios1': '브라우저에서 <b>공유</b>를 누르세요. <b>•••</b> 버튼 안에 있을 수도 있습니다.',
+            'install.ios2': '필요하면 아래로 스크롤해 <b>홈 화면에 추가</b>를 누르세요.',
+            'install.ios3': '<b>추가</b>를 누르세요.',
+            'install.iosNote': '보이지 않나요? 이 페이지를 Safari에서 열고 다시 시도하세요.'
         },
         zh: {
             'start.tagline': '说出你想到的第一个词。',
@@ -460,7 +495,12 @@ const I18n = (() => {
             'share.copyLink': '复制链接',
             'share.copied': '已复制！',
             'share.text': PROJECT_NAME + ': ' + '出现一个词，说出你最先想到的东西，然后看看其他人说了什么。',
-            'share.close': '关闭'
+            'share.close': '关闭',
+            'install.button': '安装应用',
+            'install.ios1': '在浏览器中点按<b>共享</b>。它可能在 <b>•••</b> 按钮里。',
+            'install.ios2': '如有需要向下滚动，然后点按<b>添加到主屏幕</b>。',
+            'install.ios3': '点按<b>添加</b>。',
+            'install.iosNote': '没看到？请在 Safari 中打开此页面再试一次。'
         },
         ru: {
             'start.tagline': 'Скажите первое, что придёт в голову.',
@@ -514,7 +554,12 @@ const I18n = (() => {
             'share.copyLink': 'Скопировать ссылку',
             'share.copied': 'Скопировано!',
             'share.text': PROJECT_NAME + ': ' + 'Появляется слово, и вы говорите первое, что приходит в голову. А потом видите, что сказали остальные.',
-            'share.close': 'Закрыть'
+            'share.close': 'Закрыть',
+            'install.button': 'Установить приложение',
+            'install.ios1': 'Нажмите <b>Поделиться</b> в браузере. Кнопка может быть в меню <b>•••</b>.',
+            'install.ios2': 'При необходимости прокрутите вниз и нажмите <b>На экран «Домой»</b>.',
+            'install.ios3': 'Нажмите <b>Добавить</b>.',
+            'install.iosNote': 'Не видите? Откройте эту страницу в Safari и попробуйте снова.'
         },
         it: {
             'start.tagline': "Di' la prima cosa che ti viene in mente.",
@@ -568,7 +613,12 @@ const I18n = (() => {
             'share.copyLink': 'Copia link',
             'share.copied': 'Copiato!',
             'share.text': PROJECT_NAME + ': ' + 'Appare una parola e dici la prima cosa che ti viene in mente. Poi vedi cosa hanno detto gli altri.',
-            'share.close': 'Chiudi'
+            'share.close': 'Chiudi',
+            'install.button': "Installa l'app",
+            'install.ios1': 'Tocca <b>Condividi</b> nel browser. Potrebbe essere dietro il pulsante <b>•••</b>.',
+            'install.ios2': 'Scorri verso il basso se serve e tocca <b>Aggiungi alla schermata Home</b>.',
+            'install.ios3': 'Tocca <b>Aggiungi</b>.',
+            'install.iosNote': 'Non lo vedi? Apri questa pagina in Safari e riprova.'
         },
         nl: {
             'start.tagline': 'Zeg het eerste wat in je opkomt.',
@@ -622,7 +672,12 @@ const I18n = (() => {
             'share.copyLink': 'Link kopiëren',
             'share.copied': 'Gekopieerd!',
             'share.text': PROJECT_NAME + ': ' + 'Er verschijnt een woord en je zegt het eerste wat in je opkomt. Daarna zie je wat anderen zeiden.',
-            'share.close': 'Sluiten'
+            'share.close': 'Sluiten',
+            'install.button': 'App installeren',
+            'install.ios1': 'Tik op <b>Deel</b> in je browser. Het kan achter de knop <b>•••</b> zitten.',
+            'install.ios2': 'Scrol zo nodig omlaag en tik op <b>Zet op beginscherm</b>.',
+            'install.ios3': 'Tik op <b>Voeg toe</b>.',
+            'install.iosNote': 'Zie je het niet? Open deze pagina in Safari en probeer het opnieuw.'
         },
         pl: {
             'start.tagline': 'Powiedz pierwsze, co przyjdzie Ci do głowy.',
@@ -676,7 +731,12 @@ const I18n = (() => {
             'share.copyLink': 'Kopiuj link',
             'share.copied': 'Skopiowano!',
             'share.text': PROJECT_NAME + ': ' + 'Pojawia się słowo, a ty mówisz pierwszą rzecz, która przyjdzie ci do głowy. Potem widzisz, co powiedzieli inni.',
-            'share.close': 'Zamknij'
+            'share.close': 'Zamknij',
+            'install.button': 'Zainstaluj aplikację',
+            'install.ios1': 'Stuknij <b>Udostępnij</b> w przeglądarce. Może być pod przyciskiem <b>•••</b>.',
+            'install.ios2': 'W razie potrzeby przewiń w dół i stuknij <b>Do ekranu początkowego</b>.',
+            'install.ios3': 'Stuknij <b>Dodaj</b>.',
+            'install.iosNote': 'Nie widzisz tego? Otwórz tę stronę w Safari i spróbuj ponownie.'
         },
         tr: {
             'start.tagline': 'Aklına gelen ilk şeyi söyle.',
@@ -730,7 +790,12 @@ const I18n = (() => {
             'share.copyLink': 'Bağlantıyı kopyala',
             'share.copied': 'Kopyalandı!',
             'share.text': PROJECT_NAME + ': ' + 'Bir kelime belirir ve aklına gelen ilk şeyi söylersin. Sonra diğerlerinin ne dediğini görürsün.',
-            'share.close': 'Kapat'
+            'share.close': 'Kapat',
+            'install.button': 'Uygulamayı yükle',
+            'install.ios1': 'Tarayıcında <b>Paylaş</b>’a dokun. <b>•••</b> düğmesinin içinde olabilir.',
+            'install.ios2': 'Gerekirse aşağı kaydır ve <b>Ana Ekrana Ekle</b>’ye dokun.',
+            'install.ios3': '<b>Ekle</b>’ye dokun.',
+            'install.iosNote': 'Göremiyor musun? Bu sayfayı Safari’de açıp tekrar dene.'
         },
         ar: {
             'start.tagline': 'قل أول ما يخطر ببالك.',
@@ -784,7 +849,12 @@ const I18n = (() => {
             'share.copyLink': 'نسخ الرابط',
             'share.copied': 'تم النسخ!',
             'share.text': PROJECT_NAME + ': ' + 'تظهر كلمة فتقول أول ما يخطر ببالك، ثم ترى ما قاله الآخرون.',
-            'share.close': 'إغلاق'
+            'share.close': 'إغلاق',
+            'install.button': 'تثبيت التطبيق',
+            'install.ios1': 'اضغط <b>مشاركة</b> في متصفحك. قد تجدها داخل زر <b>•••</b>.',
+            'install.ios2': 'مرّر للأسفل إذا لزم الأمر، ثم اضغط <b>إضافة إلى الشاشة الرئيسية</b>.',
+            'install.ios3': 'اضغط <b>إضافة</b>.',
+            'install.iosNote': 'لا تراها؟ افتح هذه الصفحة في Safari وحاول مرة أخرى.'
         },
         hi: {
             'start.tagline': 'जो सबसे पहले मन में आए, वही बोलिए।',
@@ -838,7 +908,12 @@ const I18n = (() => {
             'share.copyLink': 'लिंक कॉपी करें',
             'share.copied': 'कॉपी हो गया!',
             'share.text': PROJECT_NAME + ': ' + 'एक शब्द दिखता है और आप जो सबसे पहले मन में आए वह बोलते हैं। फिर देखिए बाकी लोगों ने क्या कहा।',
-            'share.close': 'बंद करें'
+            'share.close': 'बंद करें',
+            'install.button': 'ऐप इंस्टॉल करें',
+            'install.ios1': 'अपने ब्राउज़र में <b>शेयर करें</b> पर टैप करें। यह <b>•••</b> बटन के अंदर हो सकता है।',
+            'install.ios2': 'ज़रूरत हो तो नीचे स्क्रोल करें और <b>होम स्क्रीन में जोड़ें</b> पर टैप करें।',
+            'install.ios3': '<b>जोड़ें</b> पर टैप करें।',
+            'install.iosNote': 'नहीं दिख रहा? यह पेज Safari में खोलकर फिर कोशिश करें।'
         }
     };
 
