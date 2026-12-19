@@ -5,6 +5,7 @@
 const App = (() => {
     const ANSWER_LANG = 'en-US';   // The word list is English only for now
     const LIMIT_MS = 5000;         // Time to start speaking or typing
+    const CLOUD_ROOM = 20;         // Cloud width in em when the page can't be measured
     const FEW_ANSWERS = 10;        // Below this, explain why the cloud looks empty
     const PROGRESS_KEY = `${PROJECT_SLUG}_progress`;
 
@@ -234,6 +235,32 @@ const App = (() => {
         });
     }
 
+    /** A function giving a text's width in em, in the cloud's own font. */
+    function textMeasurer(cloud) {
+        const estimate = (text) => 0.56 * text.length;
+        try {
+            const style = getComputedStyle(cloud);
+            const context = document.createElement('canvas').getContext('2d');
+            context.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+            // A little spare, so a rounding difference never clips a word
+            return (text) => context.measureText(text).width / 100 * 1.04;
+        } catch (e) {
+            return estimate;
+        }
+    }
+
+    /** How wide the cloud may be, in em of its own unscaled font size. */
+    function roomFor(cloud) {
+        try {
+            const box = $('cloudBox');
+            const em = parseFloat(getComputedStyle(box).fontSize);
+            const room = box.clientWidth / em;
+            return room > 4 ? room : CLOUD_ROOM;
+        } catch (e) {
+            return CLOUD_ROOM;
+        }
+    }
+
     function renderCloud(data, counted) {
         const items = data.items.slice();
         // The player always sees their own answer, public yet or not
@@ -246,26 +273,28 @@ const App = (() => {
         // Only explain the two-person rule while the server is applying it
         $('cloudDetail').textContent = data.minCount > 1 ? t('cloud.rule') : '';
 
-        // Biggest in the middle: place by size, alternating right and left
-        items.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
-        const arranged = [];
-        items.forEach((item, position) => {
-            if (position % 2) arranged.unshift(item);
-            else arranged.push(item);
-        });
-
         const max = Math.max(1, ...items.map((item) => item.count));
         const size = (count) => 0.9 + 1.7 * (max > 1 ? Math.log(count) / Math.log(max) : 0);
+        const cloud = $('cloud');
+        const layout = CloudLayout.place(
+            items.map((item) => ({ ...item, size: size(item.count) })), textMeasurer(cloud), roomFor(cloud));
 
-        $('cloud').replaceChildren(...arranged.map((item) => {
+        // Sized in its own em and shrunk to the width there is; words sit at
+        // percentages of it, so the cloud keeps its shape at any size
+        cloud.style.width = `${layout.width.toFixed(3)}em`;
+        cloud.style.height = `${layout.height.toFixed(3)}em`;
+        cloud.style.fontSize = `min(1em, ${(100 / Math.max(layout.width, 1)).toFixed(3)}cqw)`;
+        cloud.replaceChildren(...layout.words.map((word) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = item.text === data.yours ? 'cloud-word mine' : 'cloud-word';
+            button.className = word.text === data.yours ? 'cloud-word mine' : 'cloud-word';
             button.lang = 'en';
-            button.textContent = item.text;
-            button.style.fontSize = `${size(item.count).toFixed(2)}em`;
+            button.textContent = word.text;
+            button.style.fontSize = `${word.size.toFixed(3)}em`;
+            button.style.left = `${(100 * word.x / layout.width).toFixed(2)}%`;
+            button.style.top = `${(100 * word.y / layout.height).toFixed(2)}%`;
             button.addEventListener('click', () => {
-                $('cloudDetail').textContent = `${item.text}: ${item.count}`;
+                $('cloudDetail').textContent = `${word.text}: ${word.count}`;
             });
             return button;
         }));
@@ -304,8 +333,6 @@ const App = (() => {
     function showAnswer(labelKey, alternatives, corrected) {
         $('resultLabel').textContent = t(labelKey);
         $('answer').textContent = entry().answer;
-        $('reaction').textContent = entry().reactionMs === null
-            ? '' : t('result.reaction', { seconds: seconds(entry().reactionMs) });
         $('next').textContent = t('result.next');
         $('retry').hidden = true;
         $('fix').textContent = t('result.fix');
@@ -335,7 +362,6 @@ const App = (() => {
         stopRound();
         $('resultLabel').textContent = t(messageKey);
         $('answer').textContent = '';
-        $('reaction').textContent = '';
         $('next').textContent = t(canRepeat ? 'result.skip' : 'result.next');
         $('fix').textContent = t('result.typeIt');
         showResult();
@@ -346,7 +372,11 @@ const App = (() => {
         if (!canRepeat) {
             saveProgress(index + 1);
             const word = entry().word;
-            requestCloud(() => Api.cloud(word), false);
+            // Running out of time is recorded; looking away from the page isn't
+            const ranOut = messageKey === 'result.timeout';
+            requestCloud(() => (ranOut ? Api.timedOut({
+                word, mode, version: PAGE_VERSION, language: I18n.getBrowserLanguage()
+            }) : Api.cloud(word)), false);
         }
     }
 

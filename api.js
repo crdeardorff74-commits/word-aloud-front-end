@@ -1,5 +1,5 @@
 /**
- * Talks to the back end: sends answers and fetches word clouds.
+ * Talks to the back end: sends answers and timeouts, fetches word clouds.
  *
  * The player is an anonymous random id kept in this browser. Answers that
  * can't be sent (offline, server asleep) wait in an outbox and go out later.
@@ -80,7 +80,7 @@ const Api = (() => {
         try {
             for (const queued of read(OUTBOX_KEY, [])) {
                 try {
-                    await request('/api/answers', queued);
+                    await request(queued.timedOut ? '/api/timeouts' : '/api/answers', queued);
                 } catch (error) {
                     if (!error.permanent) return;   // Still unreachable: try again later
                 }
@@ -107,6 +107,22 @@ const Api = (() => {
         }
     }
 
+    /**
+     * Record that the player ran out of time on a word. Resolves to the
+     * word's cloud. Like an answer, it waits in the outbox if it can't go now.
+     */
+    async function timedOut(details) {
+        const payload = { ...details, timedOut: true, playerId: getPlayerId() };
+        try {
+            return await request('/api/timeouts', payload);
+        } catch (error) {
+            if (!error.permanent) {
+                write(OUTBOX_KEY, [...withoutWord(read(OUTBOX_KEY, []), payload.word), payload].slice(-OUTBOX_LIMIT));
+            }
+            throw error;
+        }
+    }
+
     /** A word's cloud, without answering. */
     function cloud(word) {
         return request('/api/cloud', { word, playerId: getPlayerId() });
@@ -118,5 +134,5 @@ const Api = (() => {
         request('/').catch(() => {}).then(flushOutbox);
     }
 
-    return { enabled, submit, cloud, wake };
+    return { enabled, submit, timedOut, cloud, wake };
 })();
