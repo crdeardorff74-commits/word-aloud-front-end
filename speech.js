@@ -26,13 +26,61 @@ const Speech = (() => {
     const LEADING_FILLERS = new RegExp(`^(?:${FILLER}[\\s.,…!?-]+)+`, 'i');
     const TRAILING_FILLERS = new RegExp(`(?:[\\s.,…!?-]+${FILLER})+$`, 'i');
 
+    const ONES = ('zero one two three four five six seven eight nine ten eleven twelve thirteen ' +
+        'fourteen fifteen sixteen seventeen eighteen nineteen').split(' ');
+    const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+    const under100 = (n) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10) - 2] + (n % 10 ? ` ${ONES[n % 10]}` : ''));
+    const under1000 = (n) => (n < 100 ? under100(n)
+        : `${ONES[Math.floor(n / 100)]} hundred` + (n % 100 ? ` ${under100(n % 100)}` : ''));
+
+    /**
+     * Digits as people usually say them: "911" is "nine eleven". The
+     * recognizer writes a spoken number in digits, and someone typing writes
+     * words; this makes them one answer. It can't know that a caller meant
+     * "nine one one". Keep in step with spoken_number in the back end's cloud.py.
+     */
+    function spokenNumber(digits) {
+        const size = digits.length;
+        const one = (i) => ONES[Number(digits[i])];
+        if ((size > 1 && digits[0] === '0') || size > 7) {
+            return [...digits].map((d) => (d === '0' ? 'oh' : ONES[Number(d)])).join(' ');
+        }
+        const n = Number(digits);
+        if (size <= 2) return under100(n);
+        if (size === 3) {
+            const rest = digits.slice(1);
+            if (rest === '00') return `${one(0)} hundred`;
+            if (rest[0] === '0') return `${one(0)} oh ${one(2)}`;
+            return `${one(0)} ${under100(Number(rest))}`;
+        }
+        if (size === 4) {
+            const front = under100(Number(digits.slice(0, 2)));
+            if (digits.slice(1) === '000') return `${one(0)} thousand`;
+            if (digits.slice(2) === '00') return `${front} hundred`;
+            if (digits.slice(1, 3) === '00') return `${one(0)} thousand ${one(3)}`;
+            if (digits[2] === '0') return `${front} oh ${one(3)}`;
+            return `${front} ${under100(Number(digits.slice(2)))}`;
+        }
+        if (n % 1000000 === 0) return `${under1000(n / 1000000)} million`;
+        if (n % 1000 === 0) return `${under1000(n / 1000)} thousand`;
+        return [...digits].map((d) => ONES[Number(d)]).join(' ');
+    }
+
+    /** "9/11" and "911" become "nine eleven"; "7up" and "1st" are left alone. */
+    function numbersAsWords(text) {
+        // No lookbehind: older iPhones can't parse it
+        return text
+            .replace(/(\d)[/:-](?=\d)/g, '$1 ')
+            .replace(/(^|[^\w'-])(\d+)(?![\w'-])/g, (all, before, digits) => before + spokenNumber(digits));
+    }
+
     /**
      * Tidy what was heard or typed: some browsers add sentence punctuation to
      * a single spoken word, and "uh... TV" should be "TV". A filler alone
      * ("um") is kept: it is an answer in its own right.
      */
     function clean(text) {
-        const tidy = text.replace(/\s+/g, ' ').replace(/[\s.,!?;:…]+$/, '').trim();
+        const tidy = numbersAsWords(text.replace(/\s+/g, ' ').replace(/[\s.,!?;:…]+$/, '').trim());
         return tidy.replace(LEADING_FILLERS, '').replace(TRAILING_FILLERS, '') || tidy;
     }
 
