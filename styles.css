@@ -127,6 +127,22 @@ body {
     color: var(--accent-light);
 }
 
+a {
+    color: var(--accent-light);
+}
+
+/* The one text a player may need to copy: their anonymous ID (rule 10) */
+.selectable {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+    font-size: 0.7em;
+    opacity: 0.55;
+    overflow-wrap: anywhere;
+}
+
 .notice:empty {
     display: none;
 }

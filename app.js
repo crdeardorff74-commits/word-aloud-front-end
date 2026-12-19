@@ -493,6 +493,10 @@ const App = (() => {
         $('privacy').hidden = !Speech.supported;
         $('saved').hidden = !Api.enabled;
         $('testMode').hidden = !(Api.enabled && Api.testMode);
+        $('policyLink').href = AppConfig.PRIVACY_URL;
+        // What the privacy policy asks for when someone wants their answers deleted
+        $('playerId').hidden = !Api.enabled;
+        $('playerId').textContent = Api.enabled ? t('start.yourId', { id: Api.playerId() }) : '';
         $('startSpeech').hidden = !Speech.supported;
         showScreen('start');
         $(Speech.supported ? 'startSpeech' : 'startTyping').focus();

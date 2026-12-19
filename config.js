@@ -20,6 +20,9 @@ const AppConfig = {
     // Where share links point, with a trailing slash
     SHARE_URL: 'https://word-aloud.official-intelligence.art/',
 
+    // The privacy policy, which covers this app
+    PRIVACY_URL: 'https://official-intelligence.art/privacy.html',
+
     // TODO: set if the app uses Official Intelligence accounts or settings sync
     AUTH_API: ''
 };
