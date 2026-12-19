@@ -106,7 +106,7 @@
     <div id="shareOverlay" class="overlay" hidden>
         <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
             <h2 id="shareTitle" data-i18n="share.title"></h2>
-            <p class="small" data-i18n="share.subtitle"></p>
+            <p class="small" data-i18n-html="share.subtitle"></p>
             <div class="share-grid">
                 <button data-share-platform="native" id="shareNative" type="button" class="primary share-native" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/></svg><span data-i18n="share.native"></span></button>
                 <button data-share-platform="twitter" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span></button>
@@ -135,7 +135,7 @@
     </div>
 
     <!-- Must always match APP_VERSION in sw.js -->
-    <script>var PAGE_VERSION = '0.20';</script>
+    <script>var PAGE_VERSION = '0.21';</script>
     <script src="config.js"></script>
     <script src="audience.js"></script>
     <script src="i18n.js"></script>
