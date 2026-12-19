@@ -74,7 +74,15 @@ const I18n = (() => {
             'summary.accuracy': 'Heard right the first time: {right} of {total}',
             'summary.heard': 'Heard: {text}',
             'summary.none': 'No answer',
-            'summary.restart': 'Start over'
+            'summary.restart': 'Start over',
+            'share.button': 'Share',
+            'share.title': 'Share ' + PROJECT_NAME,
+            'share.subtitle': 'The more people answer, the better the clouds get.',
+            'share.native': 'Share…',
+            'share.copyLink': 'Copy link',
+            'share.copied': 'Copied!',
+            'share.text': PROJECT_NAME + ': ' + 'A word appears and you say the first thing that comes to mind. Then you see what everyone else said.',
+            'share.close': 'Close'
         },
         es: {
             'start.tagline': 'Di lo primero que se te ocurra.',
@@ -120,7 +128,15 @@ const I18n = (() => {
             'summary.accuracy': 'Entendidas a la primera: {right} de {total}',
             'summary.heard': 'Se entendió: {text}',
             'summary.none': 'Sin respuesta',
-            'summary.restart': 'Empezar de nuevo'
+            'summary.restart': 'Empezar de nuevo',
+            'share.button': 'Compartir',
+            'share.title': 'Compartir ' + PROJECT_NAME,
+            'share.subtitle': 'Cuanta más gente responda, mejores serán las nubes.',
+            'share.native': 'Compartir…',
+            'share.copyLink': 'Copiar enlace',
+            'share.copied': '¡Copiado!',
+            'share.text': PROJECT_NAME + ': ' + 'Aparece una palabra y dices lo primero que se te ocurre. Luego ves lo que dijeron los demás.',
+            'share.close': 'Cerrar'
         },
         fr: {
             'start.tagline': "Dites la première chose qui vous vient à l'esprit.",
@@ -166,7 +182,15 @@ const I18n = (() => {
             'summary.accuracy': 'Compris du premier coup : {right} sur {total}',
             'summary.heard': 'Entendu : {text}',
             'summary.none': 'Pas de réponse',
-            'summary.restart': 'Recommencer'
+            'summary.restart': 'Recommencer',
+            'share.button': 'Partager',
+            'share.title': 'Partager ' + PROJECT_NAME,
+            'share.subtitle': 'Plus il y a de réponses, plus les nuages sont intéressants.',
+            'share.native': 'Partager…',
+            'share.copyLink': 'Copier le lien',
+            'share.copied': 'Copié !',
+            'share.text': PROJECT_NAME + ': ' + 'Un mot apparaît et vous dites la première chose qui vous vient à l’esprit. Puis vous voyez ce que les autres ont dit.',
+            'share.close': 'Fermer'
         },
         de: {
             'start.tagline': 'Sag das Erste, was dir einfällt.',
@@ -212,7 +236,15 @@ const I18n = (() => {
             'summary.accuracy': 'Auf Anhieb richtig verstanden: {right} von {total}',
             'summary.heard': 'Verstanden: {text}',
             'summary.none': 'Keine Antwort',
-            'summary.restart': 'Neu starten'
+            'summary.restart': 'Neu starten',
+            'share.button': 'Teilen',
+            'share.title': PROJECT_NAME + ' teilen',
+            'share.subtitle': 'Je mehr Leute antworten, desto besser werden die Wolken.',
+            'share.native': 'Teilen…',
+            'share.copyLink': 'Link kopieren',
+            'share.copied': 'Kopiert!',
+            'share.text': PROJECT_NAME + ': ' + 'Ein Wort erscheint und du sagst das Erste, was dir einfällt. Dann siehst du, was alle anderen gesagt haben.',
+            'share.close': 'Schließen'
         },
         pt: {
             'start.tagline': 'Diga a primeira coisa que vier à mente.',
@@ -258,7 +290,15 @@ const I18n = (() => {
             'summary.accuracy': 'Entendidas de primeira: {right} de {total}',
             'summary.heard': 'Entendido: {text}',
             'summary.none': 'Sem resposta',
-            'summary.restart': 'Recomeçar'
+            'summary.restart': 'Recomeçar',
+            'share.button': 'Compartilhar',
+            'share.title': 'Compartilhar ' + PROJECT_NAME,
+            'share.subtitle': 'Quanto mais gente responder, melhores ficam as nuvens.',
+            'share.native': 'Compartilhar…',
+            'share.copyLink': 'Copiar link',
+            'share.copied': 'Copiado!',
+            'share.text': PROJECT_NAME + ': ' + 'Uma palavra aparece e você diz a primeira coisa que vier à mente. Depois vê o que os outros disseram.',
+            'share.close': 'Fechar'
         },
         ja: {
             'start.tagline': '最初に思い浮かんだことを言ってください。',
@@ -304,7 +344,15 @@ const I18n = (() => {
             'summary.accuracy': '一度で正しく聞き取れた数: {total}個中{right}個',
             'summary.heard': '聞き取り結果: {text}',
             'summary.none': '回答なし',
-            'summary.restart': '最初から'
+            'summary.restart': '最初から',
+            'share.button': 'シェア',
+            'share.title': PROJECT_NAME + 'をシェア',
+            'share.subtitle': '答える人が増えるほど、クラウドは面白くなります。',
+            'share.native': 'シェア…',
+            'share.copyLink': 'リンクをコピー',
+            'share.copied': 'コピーしました！',
+            'share.text': PROJECT_NAME + ': ' + '言葉が表示されたら、最初に思い浮かんだことを言うだけ。そのあと、みんなの答えが見られます。',
+            'share.close': '閉じる'
         },
         ko: {
             'start.tagline': '가장 먼저 떠오르는 것을 말해 보세요.',
@@ -350,7 +398,15 @@ const I18n = (() => {
             'summary.accuracy': '한 번에 제대로 인식: {total}개 중 {right}개',
             'summary.heard': '인식 결과: {text}',
             'summary.none': '답변 없음',
-            'summary.restart': '처음부터'
+            'summary.restart': '처음부터',
+            'share.button': '공유',
+            'share.title': PROJECT_NAME + ' 공유',
+            'share.subtitle': '더 많은 사람이 답할수록 구름이 더 풍성해집니다.',
+            'share.native': '공유…',
+            'share.copyLink': '링크 복사',
+            'share.copied': '복사됨!',
+            'share.text': PROJECT_NAME + ': ' + '단어가 나타나면 가장 먼저 떠오르는 것을 말하세요. 그런 다음 다른 사람들의 답을 볼 수 있습니다.',
+            'share.close': '닫기'
         },
         zh: {
             'start.tagline': '说出你想到的第一个词。',
@@ -396,7 +452,15 @@ const I18n = (() => {
             'summary.accuracy': '一次听对：{right} / {total}',
             'summary.heard': '听到的是：{text}',
             'summary.none': '没有回答',
-            'summary.restart': '重新开始'
+            'summary.restart': '重新开始',
+            'share.button': '分享',
+            'share.title': '分享 ' + PROJECT_NAME,
+            'share.subtitle': '回答的人越多，词云就越精彩。',
+            'share.native': '分享…',
+            'share.copyLink': '复制链接',
+            'share.copied': '已复制！',
+            'share.text': PROJECT_NAME + ': ' + '出现一个词，说出你最先想到的东西，然后看看其他人说了什么。',
+            'share.close': '关闭'
         },
         ru: {
             'start.tagline': 'Скажите первое, что придёт в голову.',
@@ -442,7 +506,15 @@ const I18n = (() => {
             'summary.accuracy': 'Распознано с первого раза: {right} из {total}',
             'summary.heard': 'Распознано: {text}',
             'summary.none': 'Нет ответа',
-            'summary.restart': 'Начать заново'
+            'summary.restart': 'Начать заново',
+            'share.button': 'Поделиться',
+            'share.title': 'Поделиться ' + PROJECT_NAME,
+            'share.subtitle': 'Чем больше людей отвечает, тем интереснее облака.',
+            'share.native': 'Поделиться…',
+            'share.copyLink': 'Скопировать ссылку',
+            'share.copied': 'Скопировано!',
+            'share.text': PROJECT_NAME + ': ' + 'Появляется слово, и вы говорите первое, что приходит в голову. А потом видите, что сказали остальные.',
+            'share.close': 'Закрыть'
         },
         it: {
             'start.tagline': "Di' la prima cosa che ti viene in mente.",
@@ -488,7 +560,15 @@ const I18n = (() => {
             'summary.accuracy': 'Capite al primo colpo: {right} di {total}',
             'summary.heard': 'Capito: {text}',
             'summary.none': 'Nessuna risposta',
-            'summary.restart': 'Ricomincia'
+            'summary.restart': 'Ricomincia',
+            'share.button': 'Condividi',
+            'share.title': 'Condividi ' + PROJECT_NAME,
+            'share.subtitle': 'Più persone rispondono, più le nuvole diventano interessanti.',
+            'share.native': 'Condividi…',
+            'share.copyLink': 'Copia link',
+            'share.copied': 'Copiato!',
+            'share.text': PROJECT_NAME + ': ' + 'Appare una parola e dici la prima cosa che ti viene in mente. Poi vedi cosa hanno detto gli altri.',
+            'share.close': 'Chiudi'
         },
         nl: {
             'start.tagline': 'Zeg het eerste wat in je opkomt.',
@@ -534,7 +614,15 @@ const I18n = (() => {
             'summary.accuracy': 'In één keer goed verstaan: {right} van {total}',
             'summary.heard': 'Verstaan: {text}',
             'summary.none': 'Geen antwoord',
-            'summary.restart': 'Opnieuw beginnen'
+            'summary.restart': 'Opnieuw beginnen',
+            'share.button': 'Delen',
+            'share.title': PROJECT_NAME + ' delen',
+            'share.subtitle': 'Hoe meer mensen antwoorden, hoe beter de wolken worden.',
+            'share.native': 'Delen…',
+            'share.copyLink': 'Link kopiëren',
+            'share.copied': 'Gekopieerd!',
+            'share.text': PROJECT_NAME + ': ' + 'Er verschijnt een woord en je zegt het eerste wat in je opkomt. Daarna zie je wat anderen zeiden.',
+            'share.close': 'Sluiten'
         },
         pl: {
             'start.tagline': 'Powiedz pierwsze, co przyjdzie Ci do głowy.',
@@ -580,7 +668,15 @@ const I18n = (() => {
             'summary.accuracy': 'Zrozumiane za pierwszym razem: {right} z {total}',
             'summary.heard': 'Usłyszano: {text}',
             'summary.none': 'Brak odpowiedzi',
-            'summary.restart': 'Zacznij od nowa'
+            'summary.restart': 'Zacznij od nowa',
+            'share.button': 'Udostępnij',
+            'share.title': 'Udostępnij ' + PROJECT_NAME,
+            'share.subtitle': 'Im więcej osób odpowiada, tym lepsze są chmury.',
+            'share.native': 'Udostępnij…',
+            'share.copyLink': 'Kopiuj link',
+            'share.copied': 'Skopiowano!',
+            'share.text': PROJECT_NAME + ': ' + 'Pojawia się słowo, a ty mówisz pierwszą rzecz, która przyjdzie ci do głowy. Potem widzisz, co powiedzieli inni.',
+            'share.close': 'Zamknij'
         },
         tr: {
             'start.tagline': 'Aklına gelen ilk şeyi söyle.',
@@ -626,7 +722,15 @@ const I18n = (() => {
             'summary.accuracy': 'İlk seferde doğru anlaşılan: {right} / {total}',
             'summary.heard': 'Anlaşılan: {text}',
             'summary.none': 'Yanıt yok',
-            'summary.restart': 'Baştan başla'
+            'summary.restart': 'Baştan başla',
+            'share.button': 'Paylaş',
+            'share.title': PROJECT_NAME + ' uygulamasını paylaş',
+            'share.subtitle': 'Ne kadar çok kişi yanıtlarsa bulutlar o kadar güzelleşir.',
+            'share.native': 'Paylaş…',
+            'share.copyLink': 'Bağlantıyı kopyala',
+            'share.copied': 'Kopyalandı!',
+            'share.text': PROJECT_NAME + ': ' + 'Bir kelime belirir ve aklına gelen ilk şeyi söylersin. Sonra diğerlerinin ne dediğini görürsün.',
+            'share.close': 'Kapat'
         },
         ar: {
             'start.tagline': 'قل أول ما يخطر ببالك.',
@@ -672,7 +776,15 @@ const I18n = (() => {
             'summary.accuracy': 'فُهمت من المرة الأولى: {right} من {total}',
             'summary.heard': 'ما سُمع: {text}',
             'summary.none': 'لا توجد إجابة',
-            'summary.restart': 'البدء من جديد'
+            'summary.restart': 'البدء من جديد',
+            'share.button': 'مشاركة',
+            'share.title': 'مشاركة ' + PROJECT_NAME,
+            'share.subtitle': 'كلما زاد عدد المجيبين، أصبحت السحب أفضل.',
+            'share.native': 'مشاركة…',
+            'share.copyLink': 'نسخ الرابط',
+            'share.copied': 'تم النسخ!',
+            'share.text': PROJECT_NAME + ': ' + 'تظهر كلمة فتقول أول ما يخطر ببالك، ثم ترى ما قاله الآخرون.',
+            'share.close': 'إغلاق'
         },
         hi: {
             'start.tagline': 'जो सबसे पहले मन में आए, वही बोलिए।',
@@ -718,7 +830,15 @@ const I18n = (() => {
             'summary.accuracy': 'पहली बार में सही सुने गए: {total} में से {right}',
             'summary.heard': 'सुना गया: {text}',
             'summary.none': 'कोई जवाब नहीं',
-            'summary.restart': 'फिर से शुरू करें'
+            'summary.restart': 'फिर से शुरू करें',
+            'share.button': 'साझा करें',
+            'share.title': PROJECT_NAME + ' साझा करें',
+            'share.subtitle': 'जितने ज़्यादा लोग जवाब देंगे, क्लाउड उतने ही बेहतर बनेंगे।',
+            'share.native': 'साझा करें…',
+            'share.copyLink': 'लिंक कॉपी करें',
+            'share.copied': 'कॉपी हो गया!',
+            'share.text': PROJECT_NAME + ': ' + 'एक शब्द दिखता है और आप जो सबसे पहले मन में आए वह बोलते हैं। फिर देखिए बाकी लोगों ने क्या कहा।',
+            'share.close': 'बंद करें'
         }
     };
 

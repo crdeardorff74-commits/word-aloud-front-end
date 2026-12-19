@@ -17,6 +17,9 @@ const AppConfig = {
     // kept the app's earlier name; players never see this address.
     APP_API: 'https://sayciety-back-end.onrender.com',
 
+    // Where share links point, with a trailing slash
+    SHARE_URL: 'https://word-aloud.official-intelligence.art/',
+
     // TODO: set if the app uses Official Intelligence accounts or settings sync
     AUTH_API: ''
 };

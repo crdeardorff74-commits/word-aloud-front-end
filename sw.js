@@ -2,25 +2,31 @@
 // /release bumps both together.
 importScripts('/config.js');   // PROJECT_SLUG
 
-const APP_VERSION = '0.15';
+const APP_VERSION = '0.16';
 const CACHE_NAME = `${PROJECT_SLUG}-v${APP_VERSION}`;
 
 // Precached for offline use. Every file listed must exist: one 404 fails the
-// whole install. Add favicon.ico and the icons here once they exist.
+// whole install.
 const CORE_ASSETS = [
     '/',
     '/index.html',
     '/styles.css',
     '/config.js',
+    '/audience.js',
     '/i18n.js',
     '/words.js',
     '/speech.js',
     '/api.js',
+    '/tracking.js',
+    '/share.js',
     '/cloud-layout.js',
     '/controls-config.js',
     '/touch-controls.js',
     '/app.js',
-    '/manifest.json'
+    '/starfield.js',
+    '/manifest.json',
+    '/favicon.ico',
+    '/icons/icon-192x192.png'
 ];
 
 self.addEventListener('install', (event) => {

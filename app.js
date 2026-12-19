@@ -538,6 +538,8 @@ const App = (() => {
         ControlsConfig.init();
         initTouchControls();
         Api.wake();
+        Tracking.init();
+        Share.init();
 
         $('startSpeech').addEventListener('click', () => start('speech'));
         $('startTyping').addEventListener('click', () => start('typing'));

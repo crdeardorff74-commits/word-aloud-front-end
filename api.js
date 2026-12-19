@@ -8,6 +8,7 @@ const Api = (() => {
     const PLAYER_KEY = `${PROJECT_SLUG}_playerId`;
     const OUTBOX_KEY = `${PROJECT_SLUG}_outbox`;
     const TEST_KEY = `${PROJECT_SLUG}_test`;
+    const TRACK_OPT_OUT_KEY = `${PROJECT_SLUG}_trackOptOut_v1`;
     const TIMEOUT_MS = 20000;   // A sleeping free-tier server takes a while to wake
     const OUTBOX_LIMIT = 100;
 
@@ -53,7 +54,22 @@ const Api = (() => {
         if (asked === 'false') write(TEST_KEY, false);
         return read(TEST_KEY, false) === true;
     }
-    const testMode = readTestMode();
+    /**
+     * ?track=false: this browser is the developer's or a tool's, not a
+     * player's. Sticks until ?track=true. No visits are counted
+     * (tracking.js), and its answers are test data too.
+     */
+    function readTrackOptOut() {
+        let asked = null;
+        try {
+            asked = new URLSearchParams(location.search).get('track');
+        } catch (e) { /* no address to read: keep what was saved */ }
+        if (asked === 'false') write(TRACK_OPT_OUT_KEY, true);
+        if (asked === 'true') write(TRACK_OPT_OUT_KEY, false);
+        return read(TRACK_OPT_OUT_KEY, false) === true;
+    }
+    const trackOptOut = readTrackOptOut();
+    const testMode = readTestMode() || trackOptOut;
     const marked = (payload) => (testMode ? { ...payload, test: true } : payload);
 
     function getPlayerId() {
@@ -152,5 +168,5 @@ const Api = (() => {
         request('/').catch(() => {}).then(flushOutbox);
     }
 
-    return { enabled, testMode, submit, timedOut, cloud, wake };
+    return { enabled, testMode, trackOptOut, playerId: getPlayerId, submit, timedOut, cloud, wake };
 })();
