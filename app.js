@@ -39,7 +39,8 @@ const App = (() => {
             answer: '',        // What the player settled on
             firstHeard: null,  // First speech attempt; '' if nothing was recognized
             reactionMs: null,
-            repeated: false    // Not understood at first, so said or typed again
+            repeated: false,   // Not understood at first, so said or typed again
+            alternatives: []   // The recognizer's other guesses for the answer
         };
     }
 
@@ -198,6 +199,7 @@ const App = (() => {
             }
             if (result.status === 'ok') {
                 entry().answer = result.texts[0];
+                entry().alternatives = result.texts.slice(1, 5);
                 showAnswer('result.youSaid', result.texts.slice(1, 4), false);
             } else if (result.status === 'unheard') {
                 // Answered in time; the recognizer failed, so they may repeat it
@@ -343,6 +345,8 @@ const App = (() => {
         requestCloud(() => Api.submit({
             word: sent.word,
             answer: sent.answer,
+            // Lets the server prefer an answer others gave that sounds the same
+            alternatives: corrected ? [] : sent.alternatives,
             reactionMs: sent.reactionMs,
             mode,
             repeated: sent.repeated,
@@ -350,6 +354,13 @@ const App = (() => {
             firstHeard: sent.firstHeard,
             version: PAGE_VERSION,
             language: I18n.getBrowserLanguage()
+        }).then((data) => {
+            // "made" was taken to be "maid", which others had said
+            if (data.heardAs && sent.answer !== data.heardAs) {
+                sent.answer = data.heardAs;
+                if (entry() === sent) $('answer').textContent = sent.answer;
+            }
+            return data;
         }), true);
     }
 
