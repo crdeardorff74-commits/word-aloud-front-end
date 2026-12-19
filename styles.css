@@ -393,6 +393,29 @@ input[type="text"] {
     grid-column: 1 / -1;
 }
 
+/* The share icon in the top corner while playing */
+.corner-button {
+    position: fixed;
+    top: max(0.75rem, env(safe-area-inset-top));
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(18, 18, 64, 0.72);
+}
+
+.corner-button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+}
+
 /* A button with an icon before its text */
 .with-icon {
     display: inline-flex;

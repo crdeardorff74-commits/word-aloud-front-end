@@ -31,6 +31,7 @@ const App = (() => {
         ['start', 'round', 'result', 'summary'].forEach((id) => {
             $(id).hidden = id !== name;
         });
+        $('shareCorner').hidden = name === 'start';
     }
 
     function newEntry(word) {
@@ -544,6 +545,13 @@ const App = (() => {
         Api.wake();
         Tracking.init();
         Share.init();
+        ['aria-label', 'title'].forEach((name) => $('shareCorner').setAttribute(name, t('share.button')));
+        $('shareCorner').addEventListener('click', () => {
+            // Mid-word, the clock can't keep running behind the popup: the
+            // word is set aside, as when the player looks away from the page
+            if (screen === 'round') showNoAnswer('result.paused', false);
+            Share.open($('shareCorner'));
+        });
         Install.init();
 
         $('startSpeech').addEventListener('click', () => start('speech'));
