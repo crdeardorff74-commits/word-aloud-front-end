@@ -551,7 +551,6 @@ const App = (() => {
         $('retry').addEventListener('click', startRound);
         $('fix').addEventListener('click', openFix);
         $('fixForm').addEventListener('submit', onFixSubmit);
-        $('finish').addEventListener('click', showSummary);
         $('restart').addEventListener('click', showStart);
         $('timerBar').style.setProperty('--limit', `${LIMIT_MS}ms`);
 
