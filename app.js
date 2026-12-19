@@ -48,7 +48,7 @@ const App = (() => {
         maximumFractionDigits: 1
     });
 
-    const progress = () => t('round.progress', { current: index + 1, total: WORDS.length });
+    const progress = () => t('round.progress', { current: index + 1 });
 
     /**
      * Carry data saved under an earlier name of the app over to the current
@@ -269,6 +269,8 @@ const App = (() => {
         }
         const few = data.total < FEW_ANSWERS;
         if (!counted) $('cloudNote').textContent = t('cloud.notCounted');
+        // The server kept an earlier answer to this word instead of this one
+        else if (data.saved === false && data.yours) $('cloudNote').textContent = t('cloud.alreadyAnswered', { answer: data.yours });
         else $('cloudNote').textContent = few ? t('cloud.first') : t('cloud.total', { count: data.total });
         // Only explain the two-person rule while the server is applying it
         $('cloudDetail').textContent = data.minCount > 1 ? t('cloud.rule') : '';
