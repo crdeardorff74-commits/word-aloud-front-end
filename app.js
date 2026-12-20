@@ -168,6 +168,7 @@ const App = (() => {
             lang: ANSWER_LANG,
             limitMs: LIMIT_MS,
             onReady() {
+                Tracking.mic('live');
                 $('cue').textContent = entry().word;
                 $('status').textContent = t('round.listening');
                 setTimerBar('running');
@@ -213,6 +214,7 @@ const App = (() => {
                 entry().reactionMs = result.reactionMs;
             }
             if (result.status === 'ok') {
+                Tracking.mic('heard');
                 entry().answer = result.texts[0];
                 entry().alternatives = result.texts.slice(1, 5);
                 showAnswer('result.youSaid', result.texts.slice(1, 4), false);
@@ -328,6 +330,7 @@ const App = (() => {
 
     function switchMode() {
         mode = mode === 'speech' ? 'typing' : 'speech';
+        Tracking.mic(mode === 'typing' ? 'to-typing' : 'speech');
         startRound();
     }
 
@@ -561,6 +564,7 @@ const App = (() => {
 
     function start(startMode) {
         mode = startMode;
+        Tracking.mic(mode);
         loadSeen();
         index = Math.max(0, nextUnseen(0));
         entries = [];

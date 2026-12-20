@@ -3,8 +3,10 @@
  * (official-intelligence.art/admin/word-aloud/).
  *
  * Sends the same random player id answers carry, the kind of device, the
- * language, and the ?aud= / ?via= tags the page was opened with. Nothing
- * personal. Fire-and-forget: a failure never gets in the player's way.
+ * language, and the ?aud= / ?via= tags the page was opened with. Also what
+ * the page is running on (system, browser, phone model) and how far the
+ * player got toward answering by voice, to tell where the microphone works.
+ * Nothing personal. Fire-and-forget: a failure never gets in the player's way.
  *
  * Nothing is sent (universal rule 0: dev loads must not reach the stats):
  *   - from localhost or a file
@@ -58,6 +60,82 @@ const Tracking = (() => {
         return /; wv\)|\bFBAN\b|\bFBAV\b|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|GSA\/|Pinterest|LinkedInApp/i.test(agent);
     }
 
+    /** [system, version] from the user agent. */
+    function system() {
+        const agent = navigator.userAgent || '';
+        let found = /Android ([\d.]+)/i.exec(agent);
+        if (found) return ['android', found[1]];
+        if (/Android/i.test(agent)) return ['android', ''];
+        found = /(?:iPhone|iPad|iPod).*? OS ([\d_]+)/i.exec(agent);
+        if (found) return ['ios', found[1].replace(/_/g, '.')];
+        // An iPad asking for the desktop site calls itself a Mac
+        if (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1) return ['ios', ''];
+        found = /Windows NT ([\d.]+)/i.exec(agent);
+        if (found) return ['windows', found[1]];
+        if (/CrOS/.test(agent)) return ['chromeos', ''];
+        found = /Mac OS X ([\d_.]+)/i.exec(agent);
+        if (found) return ['mac', found[1].replace(/_/g, '.')];
+        if (/Linux/i.test(agent)) return ['linux', ''];
+        return ['other', ''];
+    }
+
+    function browserVersion() {
+        const agent = navigator.userAgent || '';
+        const marks = {
+            samsung: /SamsungBrowser\/([\d.]+)/i, edge: /EdgA?\/(\d+)/i, opera: /OPR\/(\d+)/i,
+            firefox: /(?:Firefox|FxiOS)\/(\d+)/i, chrome: /(?:Chrome|CriOS)\/(\d+)/i,
+            webview: /Chrome\/(\d+)/i, safari: /Version\/([\d.]+)/i
+        };
+        const found = marks[browser()] && marks[browser()].exec(agent);
+        return found ? found[1] : '';
+    }
+
+    /**
+     * The phone's model. Chrome now writes "K" in the user agent for every
+     * Android phone and gives the real model only when asked, so ask.
+     */
+    function hardware() {
+        const agent = navigator.userAgent || '';
+        const found = /Android [\d.]+; ([^;)]+?)(?: Build|\))/i.exec(agent);
+        const fromAgent = { model: found && found[1].trim() !== 'K' ? found[1].trim() : '', version: '' };
+        try {
+            return navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(
+                (hints) => ({ model: hints.model || fromAgent.model, version: hints.platformVersion || '' }),
+                () => fromAgent);
+        } catch (e) {
+            return Promise.resolve(fromAgent);
+        }
+    }
+
+    /** The site's microphone permission as the browser reports it: 'prompt', 'granted', 'denied' or ''. */
+    function microphoneState() {
+        try {
+            return navigator.permissions.query({ name: 'microphone' }).then((status) => status.state, () => '');
+        } catch (e) {
+            return Promise.resolve('');
+        }
+    }
+
+    function sendDevice() {
+        if (!on) return;
+        Promise.all([hardware(), microphoneState()]).then(([phone, micState]) => {
+            const [os, osVersion] = system();
+            post('/api/devices', {
+                os,
+                // On Android the browser's own answer is the real version; elsewhere it is not comparable
+                osVersion: (os === 'android' && phone.version) || osVersion,
+                browser: browser(),
+                browserVersion: browserVersion(),
+                model: phone.model,
+                installed: installed(),
+                speech: Speech.supported,
+                canAsk: Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                micState,
+                version: PAGE_VERSION
+            });
+        }).catch(() => {});
+    }
+
     function installed() {
         try {
             return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -104,12 +182,25 @@ const Tracking = (() => {
             language: I18n.getLanguage(),
             version: PAGE_VERSION
         });
+        sendDevice();
+    }
+
+    // Steps toward answering by voice. Each is sent once per page load, so
+    // the statistics can say how many players the microphone worked for.
+    const micSteps = new Set();
+    function mic(step) {
+        if (micSteps.has(step)) return;
+        micSteps.add(step);
+        post('/api/events', { kind: 'mic', detail: step });
     }
 
     return {
         init,
         enabled: () => on,
         inApp,
+        // 'speech' / 'typing': how they started; 'live': the microphone came
+        // on; 'heard': an answer was recognized; 'to-typing': gave up on speech
+        mic,
         share: (platform) => post('/api/events', { kind: 'share', detail: platform }),
         // Speech recognition failed: which error, in which kind of browser
         speechError: (code) => post('/api/events', {
