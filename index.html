@@ -26,6 +26,39 @@
     <link rel="icon" href="icons/icon-192x192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
+    <!-- Who makes this: one person, the same one as the rest of
+         official-intelligence.art. Not translated: crawlers read it as written. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://official-intelligence.art/#ryan",
+          "name": "Christopher Ryan Deardorff",
+          "alternateName": ["C. Ryan Deardorff", "Ryan Deardorff"],
+          "url": "https://official-intelligence.art/about"
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://word-mentality.official-intelligence.art/#app",
+          "name": "Word Mentality",
+          "alternateName": "Word Aloud",
+          "url": "https://word-mentality.official-intelligence.art/",
+          "description": "A free word-association game. A word appears, you say the first thing that comes to mind, then you see what everyone else said in a word cloud.",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Any",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "isPartOf": { "@id": "https://official-intelligence.art/#website" },
+          "author": { "@id": "https://official-intelligence.art/#ryan" },
+          "creator": { "@id": "https://official-intelligence.art/#ryan" },
+          "publisher": { "@id": "https://official-intelligence.art/#ryan" }
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
     <main id="app">
@@ -44,6 +77,7 @@
             <p id="privacy" class="small" data-i18n="start.privacy"></p>
             <p id="saved" class="small" data-i18n="start.saved"></p>
             <p id="testMode" class="small notice" data-i18n="start.testMode" hidden></p>
+            <p class="small"><a id="madeBy" target="_blank" rel="noopener" data-i18n="start.madeBy"></a></p>
             <p class="small"><a id="policyLink" target="_blank" rel="noopener" data-i18n="start.policy"></a></p>
             <p id="playerId" class="small selectable" dir="auto"></p>
         </section>
@@ -136,13 +170,14 @@
     </div>
 
     <!-- Must always match APP_VERSION in sw.js -->
-    <script>var PAGE_VERSION = '0.27';</script>
+    <script>var PAGE_VERSION = '0.28';</script>
     <script src="config.js"></script>
     <script src="audience.js"></script>
     <script src="i18n.js"></script>
     <script src="words.js"></script>
     <script src="speech.js"></script>
     <script src="api.js"></script>
+    <script src="ads.js"></script>
     <script src="tracking.js"></script>
     <script src="share.js"></script>
     <script src="install.js"></script>

@@ -426,6 +426,7 @@ const App = (() => {
 
     function sendAnswer(corrected) {
         const sent = entry();
+        Ads.answered();   // Google Ads: this visit produced a player (once per load)
         requestCloud(() => Api.submit({
             word: sent.word,
             answer: sent.answer,
@@ -579,6 +580,7 @@ const App = (() => {
         $('saved').hidden = !Api.enabled;
         $('testMode').hidden = !(Api.enabled && Api.testMode);
         $('policyLink').href = AppConfig.PRIVACY_URL;
+        $('madeBy').href = AppConfig.ABOUT_URL;
         // What the privacy policy asks for when someone wants their answers deleted
         $('playerId').hidden = !Api.enabled;
         $('playerId').textContent = Api.enabled ? t('start.yourId', { id: Api.playerId() }) : '';

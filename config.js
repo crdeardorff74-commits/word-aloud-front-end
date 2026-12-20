@@ -17,6 +17,13 @@ const PROJECT_SLUG = 'word-aloud';   // Stable ASCII id: cache and storage keys
 // and their caches are cleaned up (sw.js).
 const LEGACY_SLUGS = ['sayciety'];
 
+// Google Ads conversion tag (ads.js). The id is the account's, shared with
+// the other games and the Official Intelligence site; the label is this app's
+// "Word Mentality Answer" conversion (Google Ads > Goals > Conversions).
+// Empty id = ads.js does nothing at all.
+const GOOGLE_ADS_ID = 'AW-17791773957';
+const GOOGLE_ADS_ANSWER_LABEL = 'N9y3CLL3-dAdEIXa46NC';
+
 const AppConfig = {
     // The back end's address, without a trailing slash. If empty, the app
     // still plays but saves nothing and shows no clouds. The Render service
@@ -27,6 +34,8 @@ const AppConfig = {
     SHARE_URL: 'https://word-mentality.official-intelligence.art/',
 
     // The privacy policy, which covers this app
+    // Who makes the app: the start screen links here
+    ABOUT_URL: 'https://official-intelligence.art/about',
     PRIVACY_URL: 'https://official-intelligence.art/privacy.html',
 
     // TODO: set if the app uses Official Intelligence accounts or settings sync
