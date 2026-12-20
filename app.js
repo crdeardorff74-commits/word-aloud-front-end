@@ -251,16 +251,35 @@ const App = (() => {
         $('roundNotice').textContent = t('error.asking');
         const word = index;
         const stillHere = () => screen === 'round' && index === word && !listener;
+        // Asked, then how it ended: an 'asked' with nothing after it is a
+        // request the browser never answered
+        Tracking.speechError('mic-asked');
         navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
             // Only the permission was wanted: free the microphone for the recognizer
             stream.getTracks().forEach((track) => track.stop());
+            Tracking.speechError('mic-ok');
             if (stillHere()) startRound();
-        }, () => {
+        }, (error) => {
+            const code = microphoneRefusal(error);
+            Tracking.speechError(code);
             if (!stillHere()) return;
             mode = 'typing';
             startRound();
-            $('roundNotice').textContent = t('error.deniedSteps');
+            $('roundNotice').textContent = `${t(code === 'mic-denied-by-system' ? 'error.deniedPhone' : 'error.deniedSteps')} (${code})`;
         });
+    }
+
+    /**
+     * Why the browser refused the microphone. Chrome says "by system" when the
+     * phone itself hasn't let the browser use the microphone, which no site
+     * setting can fix.
+     */
+    function microphoneRefusal(error) {
+        const message = String((error && error.message) || '').toLowerCase();
+        if (message.includes('system')) return 'mic-denied-by-system';
+        if (message.includes('dismiss')) return 'mic-dismissed';
+        const name = String((error && error.name) || 'error').toLowerCase().replace(/[^a-z]/g, '');
+        return `mic-${name}`.slice(0, 22);
     }
 
     /** Send a speech failure, with the browser's own view of the permission when it has one. */
