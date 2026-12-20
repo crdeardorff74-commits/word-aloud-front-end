@@ -19,6 +19,7 @@ const App = (() => {
     let seen = new Set();    // Words this browser has been shown; see loadSeen()
     let entries = [];        // By word index, for words reached this visit; see newEntry()
     let listener = null;     // Active Speech.listen() handle
+    let askedForMicrophone = false;   // The app asks for the microphone itself only once
     let typingTimer = null;
     let typingReadyAt = 0;
     let typingReactionMs = null;
@@ -145,6 +146,7 @@ const App = (() => {
 
         $('roundProgress').textContent = progress();
         $('roundNotice').textContent = '';
+        $('allowMic').hidden = true;
         $('interim').textContent = '';
         showScreen('round');
 
@@ -184,14 +186,21 @@ const App = (() => {
             if (listener !== current) return;
             listener = null;
             if (result.status === 'error') {
+                if (result.reason === 'denied' && canAskForMicrophone()) {
+                    showMicrophoneBlocked(result.code);
+                    return;
+                }
                 mode = 'typing';
                 startRound();
                 // In another app's built-in browser the fix is to leave it.
                 // Otherwise say what went wrong, with the recognizer's own
                 // word for it, so a player can pass it on.
                 const key = result.reason !== 'denied' && Tracking.inApp() ? 'error.inApp' : `error.${result.reason}`;
-                $('roundNotice').textContent = `${t(key)} (${result.code || result.reason})`;
-                Tracking.speechError(result.code || result.reason);
+                // Refused again after the app itself asked: only settings can undo that
+                const text = result.reason === 'denied' && askedForMicrophone ? t('error.deniedSteps') : t(key);
+                $('roundNotice').textContent = `${text} (${result.code || result.reason})`;
+                if (result.reason === 'denied') reportSpeechError(result.code);
+                else Tracking.speechError(result.code || result.reason);
                 return;
             }
             // A timeout says nothing about recognition quality, so only real
@@ -215,6 +224,53 @@ const App = (() => {
                 showNoAnswer('result.timeout', false);
             }
         });
+    }
+
+    /** A page can ask for the microphone itself, once, which raises the browser's prompt. */
+    function canAskForMicrophone() {
+        return !askedForMicrophone && Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    }
+
+    /**
+     * The recognizer was refused the microphone. The word stays hidden and no
+     * clock runs: the player either lets the app ask for the microphone
+     * (allowMicrophone) or chooses to type.
+     */
+    function showMicrophoneBlocked(code) {
+        $('status').textContent = '';
+        $('roundNotice').textContent = t('error.micOff');
+        $('allowMic').hidden = false;
+        $('allowMic').focus();
+        reportSpeechError(code);
+    }
+
+    /** Ask for the microphone directly; if it is given, the word starts again by voice. */
+    function allowMicrophone() {
+        askedForMicrophone = true;
+        $('allowMic').hidden = true;
+        $('roundNotice').textContent = t('error.asking');
+        const word = index;
+        const stillHere = () => screen === 'round' && index === word && !listener;
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+            // Only the permission was wanted: free the microphone for the recognizer
+            stream.getTracks().forEach((track) => track.stop());
+            if (stillHere()) startRound();
+        }, () => {
+            if (!stillHere()) return;
+            mode = 'typing';
+            startRound();
+            $('roundNotice').textContent = t('error.deniedSteps');
+        });
+    }
+
+    /** Send a speech failure, with the browser's own view of the permission when it has one. */
+    function reportSpeechError(code) {
+        const send = (state) => Tracking.speechError(state ? `${code}-${state}` : code);
+        try {
+            navigator.permissions.query({ name: 'microphone' }).then((status) => send(status.state), () => send(''));
+        } catch (e) {
+            send('');
+        }
     }
 
     function startTyping() {
@@ -562,6 +618,7 @@ const App = (() => {
         $('startSpeech').addEventListener('click', () => start('speech'));
         $('startTyping').addEventListener('click', () => start('typing'));
         $('switchMode').addEventListener('click', switchMode);
+        $('allowMic').addEventListener('click', allowMicrophone);
         $('typeInput').addEventListener('input', onTypeInput);
         $('typeForm').addEventListener('submit', onTypeSubmit);
         $('next').addEventListener('click', next);
