@@ -4,7 +4,11 @@
  * Also loaded into the service worker by sw.js via importScripts(), so this
  * file must stay worker-safe: no window, document or localStorage references.
  */
-const PROJECT_NAME = 'Word Aloud';   // Display name: titles, i18n, zip filename
+// The name players see. It was 'Word Aloud' until 2026-12-20 and may go back:
+// the slug, the address, the repos and the back end all still say word-aloud
+// on purpose. To switch, change it here, in manifest.json (name, short_name)
+// and in index.html (og:title).
+const PROJECT_NAME = 'Word Mentality';   // Display name: titles, i18n, zip filename
 const PROJECT_SLUG = 'word-aloud';   // Stable ASCII id: cache and storage keys
 
 // Slugs this app used before. Data saved under them is carried over (app.js)
