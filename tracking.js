@@ -35,6 +35,29 @@ const Tracking = (() => {
         return 'desktop';
     }
 
+    /** The kind of browser, for telling which ones can't recognize speech. */
+    function browser() {
+        const agent = navigator.userAgent || '';
+        if (inApp()) return 'webview';
+        if (/SamsungBrowser/i.test(agent)) return 'samsung';
+        if (/EdgA?\//i.test(agent)) return 'edge';
+        if (/OPR\/|Opera/i.test(agent)) return 'opera';
+        if (/Firefox|FxiOS/i.test(agent)) return 'firefox';
+        if (/Chrome|CriOS/i.test(agent)) return 'chrome';
+        if (/Safari/i.test(agent)) return 'safari';
+        return 'other';
+    }
+
+    /**
+     * Inside another app's built-in browser (a link tapped in Messenger,
+     * Instagram, the Google app, a mail app...). Those usually can't use the
+     * microphone, so speech fails there however often it is tried.
+     */
+    function inApp() {
+        const agent = navigator.userAgent || '';
+        return /; wv\)|\bFBAN\b|\bFBAV\b|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|GSA\/|Pinterest|LinkedInApp/i.test(agent);
+    }
+
     function installed() {
         try {
             return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -86,6 +109,12 @@ const Tracking = (() => {
     return {
         init,
         enabled: () => on,
-        share: (platform) => post('/api/events', { kind: 'share', detail: platform })
+        inApp,
+        share: (platform) => post('/api/events', { kind: 'share', detail: platform }),
+        // Speech recognition failed: which error, in which kind of browser
+        speechError: (code) => post('/api/events', {
+            kind: 'speech-error',
+            detail: `${String(code || 'unknown').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 22)}|${browser()}`.slice(0, 30)
+        })
     };
 })();

@@ -186,7 +186,12 @@ const App = (() => {
             if (result.status === 'error') {
                 mode = 'typing';
                 startRound();
-                $('roundNotice').textContent = t(`error.${result.reason}`);
+                // In another app's built-in browser the fix is to leave it.
+                // Otherwise say what went wrong, with the recognizer's own
+                // word for it, so a player can pass it on.
+                const key = result.reason !== 'denied' && Tracking.inApp() ? 'error.inApp' : `error.${result.reason}`;
+                $('roundNotice').textContent = `${t(key)} (${result.code || result.reason})`;
+                Tracking.speechError(result.code || result.reason);
                 return;
             }
             // A timeout says nothing about recognition quality, so only real

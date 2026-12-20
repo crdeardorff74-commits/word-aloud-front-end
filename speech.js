@@ -108,7 +108,8 @@ const Speech = (() => {
      *   { status: 'ok', texts, reactionMs }  best guess first
      *   { status: 'timeout' }                nothing said in time
      *   { status: 'unheard', reactionMs }    spoke in time, but no words recognized
-     *   { status: 'error', reason }          'denied', 'noMic' or 'unavailable'
+     *   { status: 'error', reason, code }    'denied', 'noMic' or 'unavailable';
+     *                                        code is the recognizer's own word for it
      *   and never resolves after cancel().
      */
     function listen({ lang, limitMs, onReady, onSpeech, onInterim }) {
@@ -120,6 +121,7 @@ const Speech = (() => {
         let reactionMs = null;
         let timedOut = false;
         let reason = null;
+        let code = null;      // What the recognizer itself said went wrong, for diagnosis
         let interim = '';
         let finals = [];
         let done = false;
@@ -133,9 +135,9 @@ const Speech = (() => {
         function outcome() {
             const texts = distinct(finals.length ? finals : [interim]);
             if (texts.length) return { status: 'ok', texts, reactionMs };
-            if (reason) return { status: 'error', reason };
+            if (reason) return { status: 'error', reason, code };
             // Ended before the microphone was ever live, with no explanation
-            if (readyAt === null) return { status: 'error', reason: 'unavailable' };
+            if (readyAt === null) return { status: 'error', reason: 'unavailable', code: 'ended-unstarted' };
             if (timedOut) return { status: 'timeout' };
             return { status: 'unheard', reactionMs };
         }
@@ -203,6 +205,7 @@ const Speech = (() => {
             if (done) return;
             if (event.error !== 'no-speech' && event.error !== 'aborted') {
                 reason = ERRORS[event.error] || 'unavailable';
+                code = String(event.error || 'unknown');
             }
             finishSoon();
         };
@@ -213,6 +216,7 @@ const Speech = (() => {
             recognizer.start();
         } catch (e) {
             reason = 'unavailable';
+            code = 'start-threw';
             finish();
         }
 
