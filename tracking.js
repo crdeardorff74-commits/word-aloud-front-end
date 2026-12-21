@@ -183,6 +183,26 @@ const Tracking = (() => {
             version: PAGE_VERSION
         });
         sendDevice();
+        watchForATouch();
+    }
+
+    /**
+     * The first tap, click or key press of this page load, sent once. Link
+     * checkers and ad platforms' page reviewers load the app looking like an
+     * ordinary browser and never touch it; the statistics count as visitors
+     * only the browsers that did something.
+     */
+    function watchForATouch() {
+        if (!on || !window.addEventListener) return;
+        let sent = false;
+        const touched = (event) => {
+            if (sent || !event || event.isTrusted === false) return;   // A scripted click is not a person
+            sent = true;
+            post('/api/events', { kind: 'touch', detail: 'first' });
+        };
+        for (const type of ['pointerdown', 'keydown', 'touchstart']) {
+            window.addEventListener(type, touched, { capture: true, passive: true });
+        }
     }
 
     // Steps toward answering by voice. Each is sent once per page load, so
