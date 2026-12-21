@@ -103,8 +103,27 @@ body {
     from { opacity: 0; transform: translateY(0.75rem); }
 }
 
+/* The app's icon beside its name. The row carries the size, so the icon (in
+   em) always stands as tall as the name's two lines on a phone. */
+.title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    font-size: clamp(2rem, 9vmin, 5.5rem);
+}
+
+.title-icon {
+    flex: none;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 22%;
+}
+
 .title {
-    font-size: clamp(2.5rem, 12vmin, 6rem);
+    font-size: 1em;
+    min-width: 0;
+    text-align: left;
     line-height: 1.1;
     letter-spacing: 0.04em;
     background: linear-gradient(135deg, var(--accent-light), var(--accent) 50%, var(--accent-dark));

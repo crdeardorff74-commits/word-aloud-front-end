@@ -63,7 +63,11 @@
 <body>
     <main id="app">
         <section id="start" class="screen">
-            <h1 class="title" data-i18n="app.title"></h1>
+            <!-- The icon is decoration: the name beside it says the same thing -->
+            <div class="title-row">
+                <img class="title-icon" src="icons/icon-192x192.png" alt="" width="192" height="192">
+                <h1 class="title" data-i18n="app.title"></h1>
+            </div>
             <p class="tagline" data-i18n="start.tagline"></p>
             <p id="how"></p>
             <p id="englishNote" data-i18n="start.english" hidden></p>
@@ -170,7 +174,7 @@
     </div>
 
     <!-- Must always match APP_VERSION in sw.js -->
-    <script>var PAGE_VERSION = '0.29';</script>
+    <script>var PAGE_VERSION = '0.30';</script>
     <script src="config.js"></script>
     <script src="audience.js"></script>
     <script src="i18n.js"></script>
