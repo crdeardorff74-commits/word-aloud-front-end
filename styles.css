@@ -120,6 +120,15 @@ body {
     border-radius: 22%;
 }
 
+/* Upright phone: the name is small there, so the icon stands a little taller
+   than its two lines (user request 2026-12-21). */
+@media (orientation: portrait) {
+    .title-icon {
+        width: 2.4em;
+        height: 2.4em;
+    }
+}
+
 .title {
     font-size: 1em;
     min-width: 0;
