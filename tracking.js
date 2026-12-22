@@ -6,6 +6,8 @@
  * language, and the ?aud= / ?via= tags the page was opened with. Also what
  * the page is running on (system, browser, phone model) and how far the
  * player got toward answering by voice, to tell where the microphone works.
+ * And what was pressed on the start screen and how long the page stayed
+ * open, to tell a visitor who looked and left from one who never looked.
  * Nothing personal. Fire-and-forget: a failure never gets in the player's way.
  *
  * Nothing is sent (universal rule 0: dev loads must not reach the stats):
@@ -184,6 +186,7 @@ const Tracking = (() => {
         });
         sendDevice();
         watchForATouch();
+        watchForLeaving();
     }
 
     /**
@@ -196,13 +199,78 @@ const Tracking = (() => {
         if (!on || !window.addEventListener) return;
         let sent = false;
         const touched = (event) => {
-            if (sent || !event || event.isTrusted === false) return;   // A scripted click is not a person
+            if (!event || event.isTrusted === false) return;   // A scripted click is not a person
+            tapped(event);
+            if (sent) return;
             sent = true;
             post('/api/events', { kind: 'touch', detail: 'first' });
         };
         for (const type of ['pointerdown', 'keydown', 'touchstart']) {
             window.addEventListener(type, touched, { capture: true, passive: true });
         }
+    }
+
+    // What on the start screen was pressed, by the element's id. Anything
+    // else inside the screen is 'text'; outside it, 'blank'.
+    const TAP_TARGETS = {
+        startSpeech: 'start', startTyping: 'type', shareStart: 'share', installButton: 'install',
+        madeBy: 'about', policyLink: 'policy', start: 'text'
+    };
+    const taps = new Set();
+
+    /**
+     * A press on the start screen: which button, a link, the text, or the
+     * empty space around it. Each is sent once per page load. Visitors from
+     * an ad who touch the page and never press Start were the first thing the
+     * statistics could not explain (2026-12-22): this says whether they
+     * pressed anything at all. Key presses are not taps.
+     */
+    function tapped(event) {
+        if (event.type === 'keydown') return;
+        let target = 'blank';
+        try {
+            const start = document.getElementById('start');
+            if (!start || start.hidden) return;   // Only the start screen is watched
+            for (let node = event.target, depth = 0; node && depth < 8; node = node.parentNode, depth++) {
+                if (node.id && TAP_TARGETS[node.id]) {
+                    target = TAP_TARGETS[node.id];
+                    break;
+                }
+            }
+        } catch (e) {
+            return;
+        }
+        if (taps.has(target)) return;
+        taps.add(target);
+        post('/api/events', { kind: 'tap', detail: target });
+    }
+
+    /**
+     * How long the page had been open when it was closed, hidden or left,
+     * in whole seconds, and whether a round had been started by then:
+     * "12|start" or "95|playing". Sent each of the first three times, since a
+     * phone hides the page for a notification and the visitor may come back;
+     * the statistics use the latest. The same handler takes both events:
+     * pagehide is the dependable one on an iPhone, visibilitychange elsewhere.
+     */
+    function watchForLeaving() {
+        if (!on || !window.addEventListener) return;
+        const clock = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+        const loaded = clock();
+        let sent = 0;
+        let lastAt = -Infinity;
+        const leaving = (event) => {
+            if (event && event.type === 'visibilitychange' && !document.hidden) return;   // Coming back
+            const now = clock();
+            if (sent >= 3 || now - lastAt < 1000) return;   // Both events fire for one leaving
+            sent++;
+            lastAt = now;
+            const seconds = Math.min(9999, Math.max(0, Math.round((now - loaded) / 1000)));
+            post('/api/events', { kind: 'left', detail: `${seconds}|${micSteps.size ? 'playing' : 'start'}` });
+        };
+        // visibilitychange is the document's event and bubbles to the window
+        window.addEventListener('pagehide', leaving);
+        window.addEventListener('visibilitychange', leaving);
     }
 
     // Steps toward answering by voice. Each is sent once per page load, so
