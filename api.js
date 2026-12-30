@@ -159,7 +159,8 @@ const Api = (() => {
 
     /** A word's cloud, without answering. */
     function cloud(word) {
-        return request('/api/cloud', { word, playerId: getPlayerId() });
+        // Marked in test mode, which is shown every answer, not only shared ones
+        return request('/api/cloud', marked({ word, playerId: getPlayerId() }));
     }
 
     /** Wake a sleeping server while the player reads the start screen. */
