@@ -86,15 +86,17 @@ const Speech = (() => {
 
     /**
      * A spoken answer without the cue word its speaker read out first:
-     * "Trouble... double" to Trouble is "double". The word alone stays, and
-     * so does "troubled": only the whole word, followed by more, is dropped.
+     * "Trouble... double" to Trouble is "double". The word and nothing else
+     * is '' (no answer: they read it out and never got to answering).
+     * "troubled" stays: only the whole word is dropped.
      * The back end's normalize_spoken() does the same for counting.
      */
     function withoutCue(text, word) {
         const cue = String(word || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s-]+');
         if (!cue) return text;
-        const rest = text.replace(new RegExp(`^(?:${cue}[\\s.,…!?;:-]+)+`, 'i'), '');
-        return (rest !== text && clean(rest)) || text;
+        const rest = text.replace(new RegExp(`^(?:${cue}(?:[\\s.,…!?;:-]+|$))+`, 'i'), '');
+        if (rest === text) return text;
+        return rest ? (clean(rest) || text) : '';
     }
 
     /** Distinct cleaned texts, ignoring case, in their original order. */

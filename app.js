@@ -209,8 +209,11 @@ const App = (() => {
             const said = new Set();
             const texts = (result.texts || []).map((text) => Speech.withoutCue(text, entry().word)).filter((text) => {
                 const key = text.toLowerCase();
-                return !said.has(key) && said.add(key);
+                return key && !said.has(key) && said.add(key);
             });
+            // Only the word itself was heard: that is not an answer, so it is
+            // handled as one that wasn't caught, and they may say it again
+            if (result.status === 'ok' && !texts.length) result = { ...result, status: 'unheard' };
             // A timeout says nothing about recognition quality, so only real
             // attempts count toward "heard right the first time".
             if (result.status !== 'timeout' && entry().firstHeard === null) {
