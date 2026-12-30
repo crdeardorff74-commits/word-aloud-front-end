@@ -204,10 +204,17 @@ const App = (() => {
                 else Tracking.speechError(result.code || result.reason);
                 return;
             }
+            // People read the word out before answering it: drop it from the
+            // front of what was heard, here and in the recognizer's other guesses
+            const said = new Set();
+            const texts = (result.texts || []).map((text) => Speech.withoutCue(text, entry().word)).filter((text) => {
+                const key = text.toLowerCase();
+                return !said.has(key) && said.add(key);
+            });
             // A timeout says nothing about recognition quality, so only real
             // attempts count toward "heard right the first time".
             if (result.status !== 'timeout' && entry().firstHeard === null) {
-                entry().firstHeard = result.status === 'ok' ? result.texts[0] : '';
+                entry().firstHeard = result.status === 'ok' ? texts[0] : '';
             }
             // A repeated answer keeps the reaction time of its first attempt
             if (entry().reactionMs === null && result.reactionMs != null) {
@@ -215,9 +222,9 @@ const App = (() => {
             }
             if (result.status === 'ok') {
                 Tracking.mic('heard');
-                entry().answer = result.texts[0];
-                entry().alternatives = result.texts.slice(1, 5);
-                showAnswer('result.youSaid', result.texts.slice(1, 4), false);
+                entry().answer = texts[0];
+                entry().alternatives = texts.slice(1, 5);
+                showAnswer('result.youSaid', texts.slice(1, 4), false);
             } else if (result.status === 'unheard') {
                 // Answered in time; the recognizer failed, so they may repeat it
                 entry().repeated = true;
